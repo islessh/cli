@@ -9,12 +9,18 @@ use crate::api::Api;
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// List connections and the environments that include each.
+    /// List connections
+    ///
+    /// List connections and the environments that include each
     Ls,
-    /// List the providers a connection can be created for with only a key.
+    /// List the providers
+    ///
+    /// List the providers a connection can be created for with only a key
     Presets,
-    /// Create a connection: `isles connection add claude --preset anthropic <key`.
-    /// The key is read from stdin and is never shown again.
+    /// Create a connection
+    ///
+    /// `isles connection add claude --preset anthropic <key`. The key is read
+    /// from stdin and is never shown again.
     Add {
         name: String,
         /// One of `isles connection presets`, or `custom` with --host,
@@ -39,11 +45,12 @@ pub enum Command {
         #[arg(long)]
         detached: bool,
     },
-    /// Create a connection by signing in to a subscription. `isles connection
-    /// sign-in chatgpt` prints a page to open and a code to enter there, then
-    /// waits; `isles connection sign-in claude` reads the token printed by
-    /// `claude setup-token` from stdin. Signing in again under the same name
-    /// renews that connection's tokens.
+    /// Create a connection by signing in to a subscription
+    ///
+    /// `isles connection sign-in chatgpt` prints a page to open and a code to
+    /// enter there, then waits; `isles connection sign-in claude` reads the
+    /// token printed by `claude setup-token` from stdin. Signing in again under
+    /// the same name renews that connection's tokens.
     SignIn {
         /// `claude` or `chatgpt`.
         provider: String,
@@ -53,14 +60,19 @@ pub enum Command {
     },
     /// Replace its key with one read from stdin.
     Rotate { name: String },
-    /// Refuse every request through it from now on, without removing it.
+    /// Refuse every request through it
+    ///
+    /// Refuse every request through it from now on, without removing it
     Block { name: String },
     /// Let requests through it again.
     Unblock { name: String },
-    /// Add it to the default environment, so that every sandbox can use it
-    /// from its next start.
+    /// Add it to the default environment
+    ///
+    /// Every sandbox can use it from its next start.
     Attach { name: String },
-    /// Remove it from the default environment: sandboxes lose it at once.
+    /// Remove it from the default environment
+    ///
+    /// Sandboxes lose it at once.
     Detach { name: String },
     /// Remove connections and their keys.
     Rm {

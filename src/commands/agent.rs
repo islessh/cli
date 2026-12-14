@@ -6,10 +6,14 @@ use crate::api::Api;
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// List agents: the connection each runs on, and the kinds it can run on.
+    /// List agents
+    ///
+    /// The connection each runs on, and the kinds it can run on.
     Ls,
-    /// Run an agent on a connection: `isles agent use codex chatgpt`. The
-    /// connection is added to the default environment if it is not in it.
+    /// Run an agent on a connection
+    ///
+    /// `isles agent use codex chatgpt`. The connection is added to the default
+    /// environment if it is not in it.
     Use {
         agent: String,
         connection: String,
@@ -17,9 +21,13 @@ pub enum Command {
         #[arg(long)]
         model: Option<String>,
     },
-    /// Change the model an agent starts with. `-` restores the default.
+    /// Change the model an agent starts with
+    ///
+    /// `-` restores the default.
     Model { agent: String, model: String },
-    /// Take an agent off its connection. The connection stays in the default environment.
+    /// Take an agent off its connection
+    ///
+    /// The connection stays in the default environment.
     Clear { agent: String },
 }
 

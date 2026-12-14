@@ -11,22 +11,27 @@ use crate::node::Node;
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// Save the screen as a PNG. Starts the desktop if it is not running.
+    /// Save the screen as a PNG
+    ///
+    /// Starts the desktop if it is not running.
     Screenshot {
         name: String,
         /// Where to write it; `-` is stdout. Defaults to `<name>.png`.
         file: Option<PathBuf>,
     },
-    /// Print a link that shows the desktop in a browser, with pointer, keyboard
-    /// and clipboard. Anyone with the link controls the sandbox until it expires,
-    /// in an hour.
+    /// Print a link that shows the desktop in a browser
+    ///
+    /// Pointer, keyboard and clipboard. Anyone with the link controls the
+    /// sandbox until it expires, in an hour.
     Open {
         name: String,
         /// Start with the statistics overlay showing.
         #[arg(long)]
         debug: bool,
     },
-    /// Click at a position, in desktop pixels from the top left.
+    /// Click at a position
+    ///
+    /// Click at a position, in desktop pixels from the top left
     Click {
         name: String,
         x: u16,
@@ -40,13 +45,21 @@ pub enum Command {
     },
     /// Type text into whatever has keyboard focus.
     Type { name: String, text: String },
-    /// Press a key or a combination, such as `enter` or `ctrl+shift+t`.
+    /// Press a key or a combination
+    ///
+    /// `enter` or `ctrl+shift+t`.
     Key { name: String, keys: String },
-    /// Print the text on the sandbox's clipboard, or with TEXT, replace it.
+    /// Print the text on the sandbox's clipboard
+    ///
+    /// Print the text on the sandbox's clipboard, or with TEXT, replace it
     Clipboard { name: String, text: Option<String> },
-    /// Scroll the wheel by notches; negative is up.
+    /// Scroll the wheel by notches
+    ///
+    /// Negative is up.
     Scroll { name: String, notches: i16 },
-    /// Record the desktop stream to an IVF file (AV1), as a viewer would receive it.
+    /// Record the desktop stream to an IVF file
+    ///
+    /// AV1), as a viewer would receive it.
     Record {
         name: String,
         file: PathBuf,

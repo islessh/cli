@@ -9,8 +9,11 @@ use crate::api::Api;
 
 #[derive(Subcommand)]
 pub enum KeyCommand {
-    /// Let a public key log in to every sandbox in the org. Without a file, uses
-    /// the first of ~/.ssh/id_ed25519.pub, id_ecdsa.pub and id_rsa.pub that exists.
+    /// Let a public key log in to every sandbox in the org
+    ///
+    /// Let a public key log in to every sandbox in the org. Without a file,
+    /// uses the first of ~/.ssh/id_ed25519.pub, id_ecdsa.pub and id_rsa.pub
+    /// that exists.
     Add {
         file: Option<PathBuf>,
         /// Name for the key. Defaults to the key's comment.
@@ -19,6 +22,8 @@ pub enum KeyCommand {
     },
     /// List the keys that can log in.
     Ls,
+    /// Remove a key
+    ///
     /// Remove a key. It stops working at once.
     Rm { id: String },
 }

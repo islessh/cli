@@ -22,11 +22,15 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Save an API key for later commands. Reads it from stdin.
+    /// Save an API key
+    ///
+    /// Reads the key from stdin.
     Login,
-    /// Remove the key saved by `login`.
+    /// Remove the saved API key
     Logout,
-    /// Create a sandbox, or return the existing one with that name.
+    /// Create a sandbox
+    ///
+    /// Returns the existing one if the name is taken.
     New {
         name: Option<String>,
         /// Start from a snapshot instead of the base image.
@@ -43,25 +47,35 @@ enum Command {
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
-    /// Set how long a sandbox may sit idle before it is put to sleep. 0 means never.
+    /// Set the idle time before sleep
+    ///
+    /// In seconds. 0 means never.
     Idle { name: String, seconds: u32 },
-    /// List sandboxes.
+    /// List sandboxes
     Ls,
-    /// Remove sandboxes and everything in them.
+    /// Remove sandboxes
     Rm {
         #[arg(required = true)]
         names: Vec<String>,
     },
-    /// Freeze a sandbox and free its memory. Inside a sandbox the name may be
-    /// omitted: it stops itself, and stays stopped until its owner starts it.
+    /// Stop a sandbox
+    ///
+    /// Frees its memory. Inside a sandbox the name may be omitted: it stops
+    /// itself, and stays stopped until its owner starts it.
     Stop { name: Option<String> },
-    /// Inside a sandbox: put it to sleep now. It wakes on next use.
+    /// Put this sandbox to sleep
+    ///
+    /// Only inside a sandbox. It wakes on next use.
     Sleep,
-    /// Inside a sandbox: print its name, its org and what it exposes.
+    /// Show this sandbox
+    ///
+    /// Only inside a sandbox: its name, its org and what it exposes.
     Whoami,
-    /// Resume a stopped sandbox where it left off.
+    /// Start a stopped sandbox
     Start { name: String },
-    /// Copy a running sandbox, memory included. The original keeps running.
+    /// Copy a running sandbox
+    ///
+    /// Memory included. The original keeps running.
     Fork {
         name: String,
         /// Names for the copies. Without any, names are generated.
@@ -70,33 +84,39 @@ enum Command {
         #[arg(short = 'n', long, default_value_t = 1)]
         count: usize,
     },
-    /// See and drive a sandbox's desktop: screenshots, pointer and keyboard.
+    /// Drive a sandbox's desktop
+    ///
+    /// Screenshots, pointer and keyboard.
     Desktop {
         #[command(subcommand)]
         command: desktop::Command,
     },
-    /// Save, list and remove snapshots. Inside a sandbox, with no subcommand:
-    /// save the sandbox itself.
+    /// Manage snapshots
+    ///
+    /// Inside a sandbox, with no subcommand: save the sandbox itself.
     Snapshot {
         #[command(subcommand)]
         command: Option<snapshot::Command>,
     },
-    /// Show the org's usage against its limits: sandboxes, snapshots and
-    /// snapshot storage. With --days, show running time per day instead.
+    /// Show usage against limits
+    ///
+    /// Sandboxes, snapshots and snapshot storage. With --days, running time
+    /// per day instead.
     Usage {
         /// Show running time by day and by sandbox for the last N days, up
         /// to today (UTC). N defaults to 30.
         #[arg(long, value_name = "N", num_args = 0..=1, default_missing_value = "30")]
         days: Option<u32>,
     },
-    /// Show the org's balance, tier, limit and prices. With --ledger, show
-    /// payments, credits and charges instead.
+    /// Show balance and prices
+    ///
+    /// With --ledger, payments, credits and charges instead.
     Billing {
         /// Show the newest N ledger entries. N defaults to 20.
         #[arg(long, value_name = "N", num_args = 0..=1, default_missing_value = "20")]
         ledger: Option<u32>,
     },
-    /// Set what a sandbox may connect out to.
+    /// Set outbound network access
     Egress {
         name: String,
         /// open, deny or allow.
@@ -108,16 +128,19 @@ enum Command {
         #[arg(long = "domain")]
         domains: Vec<String>,
     },
-    /// Print the HTTPS address of a port in a sandbox: `isles url NAME PORT`.
-    /// Inside a sandbox the name may be omitted, and so may the port, which
-    /// prints the sandbox's hostname.
+    /// Print a port's HTTPS address
+    ///
+    /// `isles url NAME PORT`. Inside a sandbox the name may be omitted, and so
+    /// may the port, which prints the sandbox's hostname.
     Url {
         #[arg(value_name = "[NAME] PORT", num_args = 0..=2)]
         target: Vec<String>,
     },
-    /// Expose a port publicly and print its address: over HTTPS with no token
-    /// needed, or with --raw over TCP and UDP at a dedicated address.
-    /// `isles expose NAME PORT`; inside a sandbox the name may be omitted.
+    /// Expose a port publicly
+    ///
+    /// Over HTTPS with no token needed, or with --raw over TCP and UDP at a
+    /// dedicated address. `isles expose NAME PORT`; inside a sandbox the name
+    /// may be omitted.
     Expose {
         #[arg(value_name = "[NAME] PORT", num_args = 1..=2, required = true)]
         target: Vec<String>,
@@ -128,7 +151,7 @@ enum Command {
         #[arg(long)]
         close: bool,
     },
-    /// Run a command in a sandbox.
+    /// Run a command
     Exec {
         name: String,
         /// Set an environment variable. Repeatable.
@@ -149,7 +172,9 @@ enum Command {
         #[arg(last = true, required = true)]
         argv: Vec<String>,
     },
-    /// Follow a process started earlier, from the oldest output still buffered.
+    /// Follow a background process
+    ///
+    /// From the oldest output still buffered.
     Attach {
         name: String,
         process: u64,
@@ -157,7 +182,9 @@ enum Command {
         #[arg(short = 'i', long)]
         stdin: bool,
     },
-    /// Write a file in a sandbox, from a local file or stdin.
+    /// Write a file
+    ///
+    /// From a local file or stdin.
     Write {
         name: String,
         path: String,
@@ -166,48 +193,56 @@ enum Command {
         #[arg(long)]
         mode: Option<String>,
     },
-    /// Print a file from a sandbox.
+    /// Print a file
     Read { name: String, path: String },
-    /// Open a shell in a sandbox over SSH, or run what follows the name.
-    /// Needs a key added with `isles ssh-key add`. Arguments are passed to ssh unchanged.
+    /// Open a shell over SSH
+    ///
+    /// Or run what follows the name. Needs a key added with `isles ssh-key add`.
+    /// Arguments are passed to ssh unchanged.
     Ssh {
         name: String,
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// Add, list and remove the SSH keys that can log in to sandboxes.
+    /// Manage SSH keys
     SshKey {
         #[command(subcommand)]
         command: ssh::KeyCommand,
     },
-    /// Create, list and revoke API keys and their permissions.
+    /// Manage API keys
     Key {
         #[command(subcommand)]
         command: key::Command,
     },
-    /// List, set and remove the variables and secrets sandboxes get as
-    /// environment variables. By default they apply to every sandbox; with
-    /// --environment, to sandboxes created in that environment; with
-    /// --sandbox, to that sandbox only. A sandbox picks them up at its next start.
+    /// Manage variables and secrets
+    ///
+    /// Sandboxes get them as environment variables. By default they apply to
+    /// every sandbox; with --environment, to sandboxes created in that
+    /// environment; with --sandbox, to that sandbox only. A sandbox picks them
+    /// up at its next start.
     Env {
         #[command(subcommand)]
         command: env::Command,
     },
-    /// Create, list and remove environments, and see their versions. An
-    /// environment is a named set of variables and secrets a sandbox can be
+    /// Manage environments
+    ///
+    /// An environment is a named set of variables and secrets a sandbox can be
     /// created in.
     Environment {
         #[command(subcommand)]
         command: env::EnvironmentCommand,
     },
-    /// Store a provider's key with Isles and let sandboxes use it without
-    /// holding it: they get a token that only works from inside them.
+    /// Manage provider connections
+    ///
+    /// Isles holds a provider's key and sandboxes use it without holding it:
+    /// they get a token that only works from inside them.
     Connection {
         #[command(subcommand)]
         command: connection::Command,
     },
-    /// Choose which connection each coding agent runs on, so that it works in
-    /// every sandbox without manual setup.
+    /// Choose each coding agent's connection
+    ///
+    /// So that it works in every sandbox without manual setup.
     Agent {
         #[command(subcommand)]
         command: agent::Command,

@@ -9,6 +9,8 @@ use crate::api::Api;
 
 #[derive(Subcommand)]
 pub enum Command {
+    /// List them
+    ///
     /// List them. Secret values are never shown.
     Ls {
         /// This sandbox's own, not the ones every sandbox inherits.
@@ -18,6 +20,8 @@ pub enum Command {
         #[arg(long, value_name = "NAME", conflicts_with = "sandbox")]
         environment: Option<String>,
     },
+    /// Set them
+    ///
     /// Set them: `isles env set KEY=VALUE ...`. A lone `KEY` takes its value
     /// from stdin, which keeps a secret out of the shell's history.
     Set {
@@ -142,8 +146,13 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
 
 #[derive(Subcommand)]
 pub enum EnvironmentCommand {
-    /// List environments, with the current version of each and how many sandboxes use it.
+    /// List environments
+    ///
+    /// List environments, with the current version of each and how many
+    /// sandboxes use it.
     Ls,
+    /// Create an empty environment
+    ///
     /// Create an empty environment; `isles env set --environment NAME ...`
     /// fills it. An existing one is left unchanged.
     New {
@@ -152,16 +161,23 @@ pub enum EnvironmentCommand {
         #[arg(long, value_name = "TEXT")]
         description: Option<String>,
     },
-    /// Remove environments and their contents. Refused while sandboxes created in one exist.
+    /// Remove environments and their contents
+    ///
+    /// Remove environments and their contents. Refused while sandboxes created
+    /// in one exist.
     Rm {
         #[arg(required = true)]
         names: Vec<String>,
     },
+    /// List an environment's versions
+    ///
     /// List an environment's versions, newest first, with what each changed.
     Versions {
         #[arg(default_value = "default")]
         name: String,
     },
+    /// Show what changed between two versions of an environment
+    ///
     /// Show what changed between two versions of an environment, by name.
     /// Without TO, compares with the newest.
     Diff {
