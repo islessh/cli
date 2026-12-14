@@ -1,0 +1,68 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, asset: isles-linux-x86_64, os: blacksmith-4vcpu-ubuntu-2404, cross: true }
+          - { target: aarch64-unknown-linux-musl, asset: isles-linux-aarch64, os: blacksmith-4vcpu-ubuntu-2404, cross: true }
+          - { target: aarch64-apple-darwin, asset: isles-macos-aarch64, os: blacksmith-6vcpu-macos-15 }
+          - { target: x86_64-apple-darwin, asset: isles-macos-x86_64, os: blacksmith-6vcpu-macos-15 }
+          - { target: x86_64-pc-windows-msvc, asset: isles-windows-x86_64.exe, os: blacksmith-4vcpu-windows-2025 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }} && rustup default stable
+
+      # aws-lc is C and assembly. cross builds in a container that has a musl
+      # C toolchain for the target.
+      - if: matrix.cross
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cross
+      - if: matrix.cross
+        run: cross build --release --locked --target ${{ matrix.target }}
+      - if: ${{ !matrix.cross }}
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Stage the binary
+        shell: bash
+        run: |
+          mkdir dist
+          bin=isles
+          case "${{ matrix.target }}" in *windows*) bin=isles.exe ;; esac
+          cp "target/${{ matrix.target }}/release/$bin" "dist/${{ matrix.asset }}"
+      - if: runner.os == 'macOS'
+        # arm64 will not run unsigned. The linker signs it; x86_64 it leaves bare.
+        run: codesign --force --sign - "dist/${{ matrix.asset }}" && codesign --verify --verbose "dist/${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum isles-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes isles-* SHA256SUMS
