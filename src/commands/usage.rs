@@ -79,7 +79,7 @@ pub async fn by_day(api: &Api, days: u32) -> anyhow::Result<()> {
         "SANDBOX", "SIZE", "HOURS", "UNIT-HOURS"
     );
     for sandbox in usage["sandboxes"].as_array().into_iter().flatten() {
-        let name = sandbox["name"].as_str().unwrap_or("(unnamed)");
+        let name = sandbox["name"].as_str().unwrap_or_default();
         let name = if sandbox["removed"].as_bool().unwrap_or_default() {
             format!("{name} (removed)")
         } else {

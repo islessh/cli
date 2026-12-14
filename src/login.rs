@@ -21,11 +21,7 @@ pub async fn run(with_key: bool) -> anyhow::Result<()> {
         .send()
         .await
         .with_context(|| format!("could not reach {url}"))?;
-    // Not set up, or an API from before there was browser sign-in.
-    if matches!(
-        started.status(),
-        StatusCode::SERVICE_UNAVAILABLE | StatusCode::NOT_FOUND
-    ) {
+    if started.status() == StatusCode::SERVICE_UNAVAILABLE {
         eprintln!("browser sign-in is not available here");
         return with_pasted_key().await;
     }

@@ -16,11 +16,7 @@ pub async fn new(
     size: Option<u32>,
     environment: Option<String>,
 ) -> anyhow::Result<()> {
-    let mut body = json!({ "from_snapshot": from, "idle_timeout": idle, "size": size });
-    // Sent only when set: not every API version accepts the field.
-    if let Some(environment) = environment {
-        body["environment"] = json!(environment);
-    }
+    let body = json!({ "from_snapshot": from, "idle_timeout": idle, "size": size, "environment": environment });
     let sandbox = match &name {
         Some(name) => {
             api.call(Method::PUT, &format!("/v1/sandboxes/{name}"), Some(body))
