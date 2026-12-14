@@ -29,7 +29,7 @@ on Windows). Set `ISLES_INSTALL_DIR` to install somewhere else, or
 ## Quick start
 
 ```sh
-isles login                        # save an API key
+isles login                        # sign in through the browser
 isles new web                      # create a sandbox named web
 isles exec web -- uname -a         # run a command in it
 isles expose web 8080              # print a public HTTPS address for port 8080

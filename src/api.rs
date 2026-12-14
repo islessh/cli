@@ -1,4 +1,3 @@
-use std::io::BufRead;
 use std::path::Path;
 
 use anyhow::{Context, anyhow, bail};
@@ -25,7 +24,7 @@ pub fn in_sandbox() -> bool {
     Path::new(GUEST_AGENT).exists()
 }
 
-fn api_url() -> String {
+pub fn api_url() -> String {
     let url = std::env::var("ISLES_API_URL").unwrap_or_else(|_| DEFAULT_API.into());
     url.trim_end_matches('/').to_string()
 }
@@ -41,19 +40,8 @@ fn account() -> String {
     }
 }
 
-pub async fn login() -> anyhow::Result<()> {
-    eprintln!("Paste an API key and press Enter:");
-    let mut line = String::new();
-    std::io::stdin().lock().read_line(&mut line)?;
-    let key = line.trim().to_string();
-    if !key.starts_with("isl_") {
-        bail!("that does not look like an API key; they start with isl_");
-    }
-    // Check the key works before saving it.
-    Api::with_key(key.clone())?
-        .call(Method::GET, "/v1/sandboxes", None)
-        .await?;
-    match credentials::save(&account(), &key)? {
+pub fn save_key(key: &str) -> anyhow::Result<()> {
+    match credentials::save(&account(), key)? {
         Place::Keychain => eprintln!("saved to the system keychain"),
         Place::File(file) => eprintln!("saved to {}", file.display()),
     }
@@ -80,7 +68,7 @@ impl Api {
         Self::with_key(key)
     }
 
-    fn with_key(key: String) -> anyhow::Result<Self> {
+    pub fn with_key(key: String) -> anyhow::Result<Self> {
         Ok(Api {
             http: reqwest::Client::builder().build()?,
             url: api_url(),

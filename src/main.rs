@@ -1,6 +1,7 @@
 mod api;
 mod commands;
 mod credentials;
+mod login;
 mod node;
 
 use std::path::PathBuf;
@@ -22,10 +23,14 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Save an API key
+    /// Sign in
     ///
-    /// Reads the key from stdin.
-    Login,
+    /// Through the browser. Without a terminal, reads an API key from stdin.
+    Login {
+        /// Read an API key from stdin.
+        #[arg(long)]
+        key: bool,
+    },
     /// Remove the saved API key
     Logout,
     /// Create a sandbox
@@ -254,7 +259,7 @@ async fn main() {
     let cli = Cli::parse();
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let outcome = match cli.command {
-        Command::Login => api::login().await.map(|()| 0),
+        Command::Login { key } => login::run(key).await.map(|()| 0),
         Command::Logout => api::logout().map(|()| 0),
         command => run(command).await,
     };
@@ -344,7 +349,7 @@ async fn run(command: Command) -> anyhow::Result<i32> {
 
     let api = Api::from_env()?;
     match command {
-        Command::Login
+        Command::Login { .. }
         | Command::Logout
         | Command::Stop { .. }
         | Command::Sleep
