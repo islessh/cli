@@ -11,7 +11,8 @@ use crate::api::Api;
 pub enum Command {
     /// List connections
     ///
-    /// List connections and the environments that include each
+    /// With the environments that include each one and the address sandboxes
+    /// use it at
     Ls,
     /// List the providers
     ///
@@ -161,8 +162,8 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
         Command::Ls => {
             let reply = api.call(Method::GET, "/v1/connections", None).await?;
             println!(
-                "{:<24}  {:<20}  {:<32}  {:<13}  {:<20}  ENVIRONMENTS",
-                "NAME", "PRESET", "HOSTS", "STATE", "AGENTS"
+                "{:<24}  {:<20}  {:<32}  {:<13}  {:<20}  {:<20}  URL",
+                "NAME", "PRESET", "HOSTS", "STATE", "AGENTS", "ENVIRONMENTS"
             );
             for connection in reply["connections"].as_array().into_iter().flatten() {
                 let joined = |name: &str| {
@@ -180,13 +181,14 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
                     other => other,
                 };
                 println!(
-                    "{:<24}  {:<20}  {:<32}  {:<13}  {:<20}  {}",
+                    "{:<24}  {:<20}  {:<32}  {:<13}  {:<20}  {:<20}  {}",
                     field("name"),
                     field("preset"),
                     joined("hosts"),
                     state,
                     joined("agents"),
-                    joined("environments")
+                    joined("environments"),
+                    field("url")
                 );
             }
         }
