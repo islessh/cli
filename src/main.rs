@@ -327,7 +327,8 @@ enum Command {
 }
 
 fn main() {
-    // A debug build of the command tree needs more stack than Windows gives the main thread.
+    // Parsing the arguments takes just over 1 MiB of stack in an unoptimized
+    // build, and the main thread has 1 MiB on Windows.
     let worker = std::thread::Builder::new()
         .stack_size(8 << 20)
         .spawn(|| {
@@ -336,7 +337,9 @@ fn main() {
             runtime.block_on(start())
         })
         .expect("could not start the main thread");
-    let _ = worker.join();
+    if worker.join().is_err() {
+        std::process::exit(101);
+    }
 }
 
 async fn start() {
