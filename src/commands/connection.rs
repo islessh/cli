@@ -52,12 +52,12 @@ pub enum Command {
     },
     /// Create a connection by signing in to a subscription
     ///
-    /// `isles connection sign-in chatgpt` or `grok` prints a page to open and a
-    /// code to enter there, then waits. `isles connection sign-in claude` reads
+    /// `isles connection sign-in chatgpt` prints a page to open and a code to
+    /// enter there, then waits. `isles connection sign-in claude` reads
     /// the token printed by `claude setup-token` from stdin. Signing in again under
     /// the same name renews that connection's tokens.
     SignIn {
-        /// `claude`, `chatgpt` or `grok`.
+        /// `claude` or `chatgpt`.
         provider: String,
         /// Name for the connection. Defaults to the provider.
         #[arg(long)]
