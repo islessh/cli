@@ -89,7 +89,11 @@ pub async fn keys(api: &Api, command: KeyCommand) -> anyhow::Result<()> {
 /// gateway's host keys and makes sure the organization has one of this
 /// machine's SSH keys.
 pub async fn connect(api: &Api, name: &str, args: Vec<String>) -> anyhow::Result<i32> {
-    let sandbox = api.sandbox(name).await?;
+    let (sandbox, keys) = tokio::join!(
+        api.sandbox(name),
+        api.ask(Method::GET, "/v1/ssh-keys", None)
+    );
+    let sandbox = sandbox?;
     let ssh = &sandbox["ssh"];
     let (host, user) = (
         ssh["host"].as_str().unwrap_or_default(),
@@ -98,54 +102,27 @@ pub async fn connect(api: &Api, name: &str, args: Vec<String>) -> anyhow::Result
     if host.is_empty() || user.is_empty() {
         bail!("the API returned no SSH address for {name}");
     }
-    // Both end up in one ssh argument, which must not parse as an option.
-    let plain = |text: &str| {
-        !text.starts_with('-')
-            && text
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
-    };
-    if !plain(host) || !plain(user) {
+    if !ssh_setup::plain(host) || !ssh_setup::plain(user) {
         bail!("the API returned an unusable SSH address for {name}");
     }
-    let host_keys: Vec<String> = ssh["host_keys"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|key| key.as_str())
-        .filter(|key| {
-            let mut fields = key.split(' ');
-            let kind = fields.next().is_some_and(|kind| {
-                !kind.is_empty()
-                    && kind.bytes().all(|byte| {
-                        byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'@')
-                    })
-            });
-            let encoded = fields.next().is_some_and(|encoded| {
-                !encoded.is_empty()
-                    && encoded.bytes().all(|byte| {
-                        byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'/' | b'=')
-                    })
-            });
-            kind && encoded && fields.next().is_none()
-        })
-        .map(String::from)
-        .collect();
-    let identity = ssh_setup::prepare(api).await?;
+    let identity = ssh_setup::prepare(api, keys?).await?;
 
     let mut command = std::process::Command::new(program());
     command
         .arg("-p")
-        .arg(ssh["port"].as_u64().unwrap_or(22).to_string());
-    if let Some((_, domain)) = host.split_once('.')
-        && !host_keys.is_empty()
-    {
-        let known = ssh_setup::trust(domain, &host_keys)?;
+        .arg(ssh["port"].as_u64().unwrap_or(22).to_string())
+        // The name the host key is looked up under, whatever the port and address.
+        .arg("-o")
+        .arg(format!("HostKeyAlias={host}"));
+    if let Some(known) = ssh_setup::trust(host, &ssh["host_keys"])? {
         command
             .arg("-o")
             .arg(format!("UserKnownHostsFile={}", option_path(&known)))
             .arg("-o")
-            .arg("StrictHostKeyChecking=yes");
+            .arg("StrictHostKeyChecking=yes")
+            // Before OpenSSH 8.5 ssh also files the key under the address.
+            .arg("-o")
+            .arg("CheckHostIP=no");
     }
     if let Some(file) = &identity.file {
         command
@@ -155,16 +132,11 @@ pub async fn connect(api: &Api, name: &str, args: Vec<String>) -> anyhow::Result
             command.arg("-o").arg("IdentitiesOnly=yes");
         }
     }
-    // Connect to the override address but still verify the host key under the real name.
     if let Some(address) = std::env::var("ISLES_NODE_ADDRESS")
         .ok()
         .filter(|address| !address.is_empty())
     {
-        command
-            .arg("-o")
-            .arg(format!("HostName={address}"))
-            .arg("-o")
-            .arg(format!("HostKeyAlias={host}"));
+        command.arg("-o").arg(format!("HostName={address}"));
     }
     let status = command
         .arg(format!("{user}@{host}"))

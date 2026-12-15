@@ -217,9 +217,8 @@ enum Command {
     ///
     /// Or run what follows the name. Arguments are passed to ssh unchanged.
     /// When the organization has none of your SSH keys, adds the first of
-    /// ~/.ssh/id_ed25519.pub, id_ecdsa.pub, id_rsa.pub and your ssh-agent's
-    /// keys, or creates a key for isles if you have none. Trusts the sandbox
-    /// host keys the API gives, in a known-hosts file of its own.
+    /// ~/.ssh/id_ed25519.pub, id_ecdsa.pub and id_rsa.pub, or creates a key
+    /// for isles if you have none, and says so.
     Ssh {
         name: String,
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]

@@ -63,15 +63,25 @@ fn connect() -> Option<std::os::unix::net::UnixStream> {
     Some(stream)
 }
 
-/// OpenSSH for Windows: the agent service's named pipe.
+/// OpenSSH for Windows: the agent service's named pipe. Only ever a pipe:
+/// under Git Bash `SSH_AUTH_SOCK` names a file, which the request would
+/// overwrite. Whatever serves the pipe may not act as this user.
 #[cfg(windows)]
 fn connect() -> Option<std::fs::File> {
-    let path = std::env::var_os("SSH_AUTH_SOCK")
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const SECURITY_IDENTIFICATION: u32 = 0x0001_0000;
+    let path = std::env::var("SSH_AUTH_SOCK")
+        .ok()
         .filter(|path| !path.is_empty())
         .unwrap_or_else(|| r"\\.\pipe\openssh-ssh-agent".into());
+    if !path.replace('/', r"\").starts_with(r"\\.\pipe\") {
+        return None;
+    }
     std::fs::OpenOptions::new()
         .read(true)
         .write(true)
+        .security_qos_flags(SECURITY_IDENTIFICATION)
         .open(path)
         .ok()
 }

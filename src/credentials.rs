@@ -82,7 +82,7 @@ pub fn remove(account: &str) -> anyhow::Result<bool> {
     Ok(in_file || in_keychain)
 }
 
-pub fn write_private(file: &Path, key: &str) -> std::io::Result<()> {
+fn write_private(file: &Path, key: &str) -> std::io::Result<()> {
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create(true).truncate(true);
     // Created 0600 so the key is never readable by others, even briefly.

@@ -2,11 +2,12 @@
 //! known-hosts file of the CLI's own, and an SSH key the organization knows.
 
 use std::collections::HashSet;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use anyhow::Context;
+use anyhow::{Context, bail};
 use reqwest::{Method, StatusCode};
-use serde_json::json;
+use serde_json::{Value, json};
 use ssh_key::LineEnding;
 use ssh_key::private::{Ed25519Keypair, PrivateKey};
 
@@ -24,34 +25,70 @@ const TYPES: [&str; 6] = [
 ];
 const OWN_KEY: &str = "id_ed25519";
 
-/// Writes `domain`'s host keys to the CLI's known-hosts file, for every host
-/// under it on any port, and returns the file.
-pub fn trust(domain: &str, keys: &[String]) -> anyhow::Result<PathBuf> {
+/// Whether an API-given host or user is safe as part of an ssh argument and
+/// as a known-hosts name: no option, pattern, list or second field.
+pub fn plain(text: &str) -> bool {
+    !text.is_empty()
+        && !text.starts_with('-')
+        && text
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
+}
+
+/// Whether an API-given host key is `<type> <base64>` and nothing else.
+fn host_key(key: &str) -> bool {
+    let Some((kind, encoded)) = key.split_once(' ') else {
+        return false;
+    };
+    let made_of = |text: &str, others: &[u8]| {
+        !text.is_empty()
+            && text
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || others.contains(&byte))
+    };
+    made_of(kind, b"-.@") && kind.as_bytes()[0] != b'@' && made_of(encoded, b"+/=")
+}
+
+/// Makes `keys` the only ones `host` has in the CLI's known-hosts file and
+/// returns the file. None when the API gave no key.
+pub fn trust(host: &str, keys: &Value) -> anyhow::Result<Option<PathBuf>> {
+    let keys: Vec<&str> = keys
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|key| host_key(key))
+        .collect();
+    if keys.is_empty() {
+        return Ok(None);
+    }
+    if !plain(host) {
+        bail!("{host} is not a host name");
+    }
     let file = credentials::config_dir()?.join("known_hosts");
-    let patterns = format!("*.{domain},[*.{domain}]:*");
     let old = std::fs::read_to_string(&file).unwrap_or_default();
     let mut lines: Vec<String> = old
         .lines()
-        .filter(|line| line.split_whitespace().next() != Some(&patterns))
+        .filter(|line| line.split(' ').next() != Some(host))
         .map(String::from)
         .collect();
-    lines.extend(keys.iter().map(|key| format!("{patterns} {key}")));
+    lines.extend(keys.iter().map(|key| format!("{host} {key}")));
     let new = lines.join("\n") + "\n";
     if new != old {
         std::fs::create_dir_all(file.parent().context("no config directory")?)?;
-        let fresh = file.with_extension("new");
+        let fresh = file.with_extension(format!("{}.new", std::process::id()));
         std::fs::write(&fresh, &new)
             .and_then(|()| std::fs::rename(&fresh, &file))
             .with_context(|| format!("could not write {}", file.display()))?;
     }
-    Ok(file)
+    Ok(Some(file))
 }
 
 /// A public key on this machine.
 struct Local {
     /// `<type> <base64>`.
     line: String,
-    /// The `.pub` file, for a key that is not only in the agent.
+    /// The `.pub` file. None for a key only the agent has shown.
     file: Option<PathBuf>,
     /// The key the CLI made, which is passed to ssh as the only one.
     own: bool,
@@ -77,75 +114,59 @@ impl Local {
             hint: None,
         }
     }
-
-    fn hint(&self) -> String {
-        let add = match &self.file {
-            Some(file) => format!("isles ssh-key add {}", file.display()),
-            None => "isles ssh-key add".into(),
-        };
-        format!("this API key cannot manage SSH keys: run `{add}` with an API key that can")
-    }
 }
 
-/// Makes sure the organization has one of this machine's keys, adding one
-/// if it has none, and making one if there is none.
-pub async fn prepare(api: &Api) -> anyhow::Result<Identity> {
-    let mut local = local_keys();
-    let listed = api.ask(Method::GET, "/v1/ssh-keys", None).await?;
-    let known: Option<HashSet<String>> = match &listed {
-        Ok(reply) => Some(
-            reply["keys"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|key| key["public_key"].as_str().map(String::from))
-                .collect(),
-        ),
-        Err(refused) if refused.status == StatusCode::FORBIDDEN => None,
-        Err(refused) => return Err(anyhow::anyhow!("{refused}")),
+const CANNOT_MANAGE: &str =
+    "this API key cannot manage SSH keys: run `isles ssh-key add` with an API key that can";
+
+/// Makes sure the organization has one of this machine's keys: adds the first
+/// key file if it has none, and makes one if there is none. `listed` is the
+/// answer to `GET /v1/ssh-keys`.
+///
+/// A key only the agent has shown is used but never added: what answers as
+/// the agent is not always the user's.
+pub async fn prepare(api: &Api, listed: Result<Value, Refused>) -> anyhow::Result<Identity> {
+    let local = local_keys();
+    let listed = match listed {
+        Ok(listed) => listed,
+        Err(refused) if refused.status == StatusCode::FORBIDDEN => {
+            // Not allowed to look: a key may well be there. Said only if ssh fails.
+            let own = local.iter().find(|key| key.own);
+            return Ok(Identity {
+                hint: Some(CANNOT_MANAGE.into()),
+                ..own.map(Local::identity).unwrap_or_default()
+            });
+        }
+        Err(refused) => return Err(refused.into()),
     };
-    if let Some(known) = &known
-        && let Some(key) = local.iter().find(|key| known.contains(&key.line))
-    {
+    let known: HashSet<&str> = listed["keys"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|key| key["public_key"].as_str())
+        .collect();
+    if let Some(key) = local.iter().find(|key| known.contains(key.line.as_str())) {
         return Ok(key.identity());
     }
-    let created = local.is_empty();
-    if created {
-        local.push(create()?);
-    }
-    let key = &local[0];
-    if known.is_none() {
-        // Not allowed to look: the key may well be there. Said only if ssh fails.
-        let identity = if key.own {
-            key.identity()
-        } else {
-            Identity::default()
-        };
-        return Ok(Identity {
-            hint: Some(key.hint()),
-            ..identity
-        });
-    }
+    let (key, created) = match local.into_iter().find(|key| key.file.is_some()) {
+        Some(key) => (key, false),
+        None => (create()?, true),
+    };
+    let file = key.file.as_deref().context("the key has no file")?;
     let name = login::machine_name();
     let body = json!({ "public_key": key.line, "name": name });
     match api.ask(Method::POST, "/v1/ssh-keys", Some(body)).await? {
-        Ok(_) => match &key.file {
-            Some(file) if created => eprintln!(
-                "created SSH key {} and added it to the organization as {name}",
-                file.with_extension("").display()
-            ),
-            Some(file) => eprintln!(
-                "added {} to the organization's SSH keys as {name}",
-                file.display()
-            ),
-            None => eprintln!("added your ssh-agent key to the organization's SSH keys as {name}"),
-        },
-        Err(Refused {
-            status: StatusCode::CONFLICT,
-            ..
-        }) => {}
-        Err(refused) if refused.status == StatusCode::FORBIDDEN => eprintln!("{}", key.hint()),
-        Err(refused) => eprintln!("could not add your SSH key: {refused}"),
+        Ok(added) => {
+            let did = if created { "created" } else { "added" };
+            let rest = if created { " and added it" } else { "" };
+            eprintln!(
+                "{did} SSH key {}{rest} to the organization as {name}: remove it with `isles ssh-key rm {}`",
+                file.display(),
+                added["id"].as_str().unwrap_or_default()
+            );
+        }
+        Err(refused) if refused.status == StatusCode::FORBIDDEN => eprintln!("{CANNOT_MANAGE}"),
+        Err(refused) => eprintln!("could not add SSH key {}: {refused}", file.display()),
     }
     Ok(key.identity())
 }
@@ -198,21 +219,45 @@ fn read_public(file: &Path) -> Option<String> {
     Some(format!("{} {}", fields.next()?, fields.next()?))
 }
 
-/// An Ed25519 key for isles alone, without a passphrase, in the config directory.
+/// An Ed25519 key for isles alone, without a passphrase, in the config
+/// directory. A private key already there is kept.
 fn create() -> anyhow::Result<Local> {
     let dir = credentials::config_dir()?;
     std::fs::create_dir_all(&dir)?;
     let private = dir.join(OWN_KEY);
     let public = private.with_extension("pub");
-    let mut seed = [0u8; 32];
-    getrandom::fill(&mut seed).map_err(|e| anyhow::anyhow!("no random source: {e}"))?;
-    let mut key = PrivateKey::from(Ed25519Keypair::from_seed(&seed));
-    key.set_comment(format!("isles@{}", login::machine_name()));
-    let text = key
-        .to_openssh(LineEnding::LF)
-        .context("could not encode the key")?;
-    credentials::write_private(&private, &text)
-        .with_context(|| format!("could not write {}", private.display()))?;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let key = match options.open(&private) {
+        Ok(mut out) => {
+            let mut seed = [0u8; 32];
+            getrandom::fill(&mut seed).map_err(|e| anyhow::anyhow!("no random source: {e}"))?;
+            let mut key = PrivateKey::from(Ed25519Keypair::from_seed(&seed));
+            key.set_comment(format!("isles@{}", login::machine_name()));
+            let text = key
+                .to_openssh(LineEnding::LF)
+                .context("could not encode the key")?;
+            out.write_all(text.as_bytes())
+                .with_context(|| format!("could not write {}", private.display()))?;
+            key
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            PrivateKey::read_openssh_file(&private).with_context(|| {
+                format!(
+                    "could not read {}: remove it to get a new key",
+                    private.display()
+                )
+            })?
+        }
+        Err(e) => {
+            return Err(e).with_context(|| format!("could not write {}", private.display()));
+        }
+    };
     let line = key
         .public_key()
         .to_openssh()
@@ -224,4 +269,43 @@ fn create() -> anyhow::Result<Local> {
         file: Some(public),
         own: true,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{host_key, plain};
+
+    #[test]
+    fn a_known_hosts_line_takes_one_name_and_one_key() {
+        assert!(plain("ssh.isles.run"));
+        for host in [
+            "",
+            "*",
+            "*.run",
+            "a,b",
+            "a b",
+            "a\nb",
+            "!a",
+            "@a",
+            "-oProxyCommand=x",
+            "[a]:22",
+        ] {
+            assert!(!plain(host), "{host:?}");
+        }
+        assert!(host_key("ssh-ed25519 AAAA+/=="));
+        assert!(host_key("sk-ssh-ed25519@openssh.com AAAA"));
+        for key in [
+            "",
+            "ssh-ed25519",
+            "ssh-ed25519 ",
+            " AAAA",
+            "ssh-ed25519 AAAA comment",
+            "ssh-ed25519 AAAA\nssh.other.host ssh-ed25519 BBBB",
+            "ssh-ed25519\tAAAA",
+            "@cert-authority AAAA",
+            "ssh-ed25519 AA*A",
+        ] {
+            assert!(!host_key(key), "{key:?}");
+        }
+    }
 }
