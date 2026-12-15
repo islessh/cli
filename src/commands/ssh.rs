@@ -127,6 +127,6 @@ pub async fn connect(api: &Api, name: &str, args: Vec<String>) -> anyhow::Result
         .arg(format!("{user}@{host}"))
         .args(args)
         .status()
-        .context("could not run ssh: check that OpenSSH is installed")?;
+        .context("could not run ssh: install OpenSSH")?;
     Ok(status.code().unwrap_or(255))
 }
