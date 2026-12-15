@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use anyhow::{Context, anyhow, bail};
-use reqwest::Method;
+use anyhow::{Context, anyhow};
+use reqwest::{Method, StatusCode};
 use serde_json::Value;
 
 use crate::credentials::{self, Place};
@@ -21,6 +21,20 @@ pub struct Api {
     /// Whether the key is the one `isles login` saved.
     saved: bool,
 }
+
+#[derive(Debug)]
+pub struct Refused {
+    pub status: StatusCode,
+    pub message: String,
+}
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for Refused {}
 
 pub fn in_sandbox() -> bool {
     Path::new(GUEST_AGENT).exists()
@@ -102,6 +116,19 @@ impl Api {
         path: &str,
         body: Option<Value>,
     ) -> anyhow::Result<Value> {
+        match self.ask(method, path, body).await? {
+            Ok(value) => Ok(value),
+            Err(refused) => Err(refused.into()),
+        }
+    }
+
+    /// Like `call`, but a refusal comes back with its status.
+    pub async fn ask(
+        &self,
+        method: Method,
+        path: &str,
+        body: Option<Value>,
+    ) -> anyhow::Result<Result<Value, Refused>> {
         let request = self.http.request(method, format!("{}{path}", self.url));
         let mut request = match &self.key {
             Some(key) => request.bearer_auth(key),
@@ -118,15 +145,16 @@ impl Api {
         let text = response.text().await?;
         let parsed: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
         if !status.is_success() {
-            match parsed["error"]["message"].as_str() {
-                Some(message) if self.saved && status == reqwest::StatusCode::UNAUTHORIZED => {
-                    bail!("{message}: run `isles login` again")
+            let message = match parsed["error"]["message"].as_str() {
+                Some(message) if self.saved && status == StatusCode::UNAUTHORIZED => {
+                    format!("{message}: run `isles login` again")
                 }
-                Some(message) => bail!("{message}"),
-                None => bail!("{status}: {text}"),
-            }
+                Some(message) => message.to_string(),
+                None => format!("{status}: {text}"),
+            };
+            return Ok(Err(Refused { status, message }));
         }
-        Ok(parsed)
+        Ok(Ok(parsed))
     }
 
     pub async fn sandbox(&self, name: &str) -> anyhow::Result<Value> {

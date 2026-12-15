@@ -4,6 +4,8 @@ mod commands;
 mod credentials;
 mod login;
 mod node;
+mod ssh_agent;
+mod ssh_setup;
 
 use std::path::PathBuf;
 
@@ -206,8 +208,8 @@ enum Command {
     Read { name: String, path: String },
     /// Open a shell over SSH
     ///
-    /// Or run what follows the name. Needs a key added with `isles ssh-key add`.
-    /// Arguments are passed to ssh unchanged.
+    /// Passes everything after the name to ssh unchanged. Adds your SSH key to
+    /// the organization when it has none of yours.
     Ssh {
         name: String,
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]

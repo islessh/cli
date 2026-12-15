@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, anyhow, bail};
 use clap::Subcommand;
@@ -6,6 +6,7 @@ use reqwest::Method;
 use serde_json::json;
 
 use crate::api::Api;
+use crate::ssh_setup;
 
 #[derive(Subcommand)]
 pub enum KeyCommand {
@@ -28,10 +29,7 @@ pub enum KeyCommand {
 }
 
 fn default_key() -> anyhow::Result<PathBuf> {
-    let home = std::env::var_os("HOME")
-        .or_else(|| std::env::var_os("USERPROFILE"))
-        .ok_or_else(|| anyhow!("no home directory"))?;
-    let dir = PathBuf::from(home).join(".ssh");
+    let dir = ssh_setup::ssh_dir().ok_or_else(|| anyhow!("no home directory"))?;
     let found = ["id_ed25519.pub", "id_ecdsa.pub", "id_rsa.pub"]
         .iter()
         .map(|name| dir.join(name))
@@ -86,9 +84,15 @@ pub async fn keys(api: &Api, command: KeyCommand) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Runs the system `ssh` and returns its exit code.
+/// Runs the system `ssh` and returns its exit code. Before that, trusts the
+/// gateway's host keys and makes sure the organization has one of this
+/// machine's SSH keys.
 pub async fn connect(api: &Api, name: &str, args: Vec<String>) -> anyhow::Result<i32> {
-    let sandbox = api.sandbox(name).await?;
+    let (sandbox, keys) = tokio::join!(
+        api.sandbox(name),
+        api.ask(Method::GET, "/v1/ssh-keys", None)
+    );
+    let sandbox = sandbox?;
     let ssh = &sandbox["ssh"];
     let (host, user) = (
         ssh["host"].as_str().unwrap_or_default(),
@@ -97,35 +101,82 @@ pub async fn connect(api: &Api, name: &str, args: Vec<String>) -> anyhow::Result
     if host.is_empty() || user.is_empty() {
         bail!("the API returned no SSH address for {name}");
     }
-    // Both end up in one ssh argument, which must not parse as an option.
-    let plain = |text: &str| {
-        !text.starts_with('-')
-            && text
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
-    };
-    if !plain(host) || !plain(user) {
+    if !ssh_setup::plain(host) || !ssh_setup::plain(user) {
         bail!("the API returned an unusable SSH address for {name}");
     }
-    let mut command = std::process::Command::new("ssh");
+    let identity = ssh_setup::prepare(api, keys?).await?;
+
+    let mut command = std::process::Command::new(program());
     command
         .arg("-p")
-        .arg(ssh["port"].as_u64().unwrap_or(22).to_string());
-    // Connect to the override address but still verify the host key under the real name.
+        .arg(ssh["port"].as_u64().unwrap_or(22).to_string())
+        // The name the host key is looked up under, whatever the port and address.
+        .arg("-o")
+        .arg(format!("HostKeyAlias={host}"));
+    if let Some(known) = ssh_setup::trust(host, &ssh["host_keys"])? {
+        command
+            .arg("-o")
+            .arg(format!("UserKnownHostsFile={}", option_path(&known)))
+            .arg("-o")
+            .arg("StrictHostKeyChecking=yes")
+            // Before OpenSSH 8.5 ssh also files the key under the address.
+            .arg("-o")
+            .arg("CheckHostIP=no");
+    }
+    if let Some(file) = &identity.file {
+        command
+            .arg("-o")
+            .arg(format!("IdentityFile={}", option_path(file)));
+        if identity.only {
+            command.arg("-o").arg("IdentitiesOnly=yes");
+        }
+    }
+    // The sandbox's own name resolves to its node, which saves the gateway a hop to it.
+    let direct = sandbox["host"].as_str().filter(|own| ssh_setup::plain(own));
     if let Some(address) = std::env::var("ISLES_NODE_ADDRESS")
         .ok()
         .filter(|address| !address.is_empty())
+        .or(direct.map(str::to_string))
     {
-        command
-            .arg("-o")
-            .arg(format!("HostName={address}"))
-            .arg("-o")
-            .arg(format!("HostKeyAlias={host}"));
+        command.arg("-o").arg(format!("HostName={address}"));
     }
     let status = command
         .arg(format!("{user}@{host}"))
         .args(args)
         .status()
         .context("could not run ssh: install OpenSSH")?;
-    Ok(status.code().unwrap_or(255))
+    let code = status.code().unwrap_or(255);
+    if code == 255
+        && let Some(hint) = identity.hint
+    {
+        eprintln!("{hint}");
+    }
+    Ok(code)
+}
+
+/// OpenSSH for Windows where Windows has it, since it uses the Windows
+/// ssh-agent; otherwise whichever `ssh` is first on the path.
+fn program() -> PathBuf {
+    #[cfg(windows)]
+    if let Some(root) = std::env::var_os("SystemRoot") {
+        let ssh = PathBuf::from(root).join(r"System32\OpenSSH\ssh.exe");
+        if ssh.exists() {
+            return ssh;
+        }
+    }
+    PathBuf::from("ssh")
+}
+
+/// A path as an ssh option value, which ssh splits at spaces, unquotes and
+/// expands `%` in. Windows paths are given with forward slashes.
+fn option_path(path: &Path) -> String {
+    let mut text = path.to_string_lossy().into_owned();
+    if cfg!(windows) {
+        text = text.replace('\\', "/");
+    }
+    let text = text
+        .replace('%', "%%")
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"");
+    format!("\"{text}\"")
 }

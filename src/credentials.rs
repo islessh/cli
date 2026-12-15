@@ -27,6 +27,11 @@ fn entry(account: &str) -> Option<Entry> {
 
 /// `~/.config/isles/key`, or `%APPDATA%\isles\key` on Windows.
 fn key_file() -> anyhow::Result<PathBuf> {
+    Ok(config_dir()?.join("key"))
+}
+
+/// `~/.config/isles`, or `%APPDATA%\isles` on Windows.
+pub fn config_dir() -> anyhow::Result<PathBuf> {
     let var = |name| {
         std::env::var_os(name)
             .filter(|value| !value.is_empty())
@@ -36,7 +41,7 @@ fn key_file() -> anyhow::Result<PathBuf> {
         .or_else(|| var("APPDATA"))
         .or_else(|| var("HOME").map(|home| home.join(".config")))
         .context("cannot find a config directory: HOME is not set")?;
-    Ok(base.join("isles").join("key"))
+    Ok(base.join("isles"))
 }
 
 pub fn save(account: &str, key: &str) -> anyhow::Result<Place> {

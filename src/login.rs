@@ -100,7 +100,7 @@ fn refusal(status: StatusCode, body: &Value) -> String {
 }
 
 /// This machine's name as the API takes one: up to 64 printable characters.
-fn machine_name() -> String {
+pub fn machine_name() -> String {
     let name = gethostname::gethostname();
     let name: String = name
         .to_string_lossy()
