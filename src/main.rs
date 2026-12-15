@@ -25,7 +25,7 @@ struct Cli {
 enum Command {
     /// Sign in
     ///
-    /// Through the browser. Without a terminal, reads an API key from stdin.
+    /// Signs in through the browser. Without a terminal, reads an API key from stdin.
     Login {
         /// Read an API key from stdin.
         #[arg(long)]
@@ -35,7 +35,7 @@ enum Command {
     Logout,
     /// Create a sandbox
     ///
-    /// Returns the existing one if the name is taken.
+    /// Returns the existing sandbox when the name is taken.
     New {
         name: Option<String>,
         /// Start from a snapshot instead of the base image.
@@ -47,8 +47,8 @@ enum Command {
         /// Size in units of 2 vCPUs and 4 GiB: 1 or 2.
         #[arg(long, value_name = "UNITS")]
         size: Option<u32>,
-        /// Create it in this environment: its variables and secrets are
-        /// applied over the default environment's.
+        /// Create the sandbox in this environment. Its variables and secrets
+        /// override the default environment's.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
@@ -65,8 +65,8 @@ enum Command {
     },
     /// Stop a sandbox
     ///
-    /// Frees its memory. Inside a sandbox the name may be omitted: it stops
-    /// itself, and stays stopped until its owner starts it.
+    /// Frees its memory. Inside a sandbox, omit the name to stop that sandbox.
+    /// It stays stopped until its owner starts it.
     Stop { name: Option<String> },
     /// Put this sandbox to sleep
     ///
@@ -80,7 +80,7 @@ enum Command {
     Start { name: String },
     /// Copy a running sandbox
     ///
-    /// Memory included. The original keeps running.
+    /// Copies its memory too. The original keeps running.
     Fork {
         name: String,
         /// Names for the copies. Without any, names are generated.
@@ -98,15 +98,15 @@ enum Command {
     },
     /// Manage snapshots
     ///
-    /// Inside a sandbox, with no subcommand: save the sandbox itself.
+    /// Inside a sandbox, `isles snapshot` with no subcommand saves that sandbox.
     Snapshot {
         #[command(subcommand)]
         command: Option<snapshot::Command>,
     },
     /// Show usage against limits
     ///
-    /// Sandboxes, snapshots and snapshot storage. With --days, running time
-    /// per day instead.
+    /// Shows sandboxes, snapshots and snapshot storage. With --days, shows
+    /// running time per day.
     Usage {
         /// Show running time by day and by sandbox for the last N days, up
         /// to today (UTC). N defaults to 30.
@@ -115,8 +115,8 @@ enum Command {
     },
     /// Show balance, spend and prices
     ///
-    /// With --ledger, payments, credits and charges instead. With --cap or
-    /// --auto-top-up, change that setting.
+    /// With --ledger, shows payments, credits and charges. With --cap or
+    /// --auto-top-up, changes that setting.
     Billing {
         /// Show the newest N ledger entries. N defaults to 20.
         #[arg(long, value_name = "N", num_args = 0..=1, default_missing_value = "20")]
@@ -124,7 +124,7 @@ enum Command {
         /// Cap spend per calendar month (UTC), in dollars, or `off`.
         #[arg(long, value_name = "DOLLARS", conflicts_with = "ledger")]
         cap: Option<String>,
-        /// With --cap: cap this sandbox's running cost instead of the org's spend.
+        /// With --cap: cap this sandbox's running cost instead of the organization's spend.
         #[arg(long, value_name = "NAME", requires = "cap")]
         sandbox: Option<String>,
         /// Charge the card on file ADD dollars when the balance falls below
@@ -250,8 +250,8 @@ enum Command {
     },
     /// Manage provider connections
     ///
-    /// Isles holds a provider's key and sandboxes use it without holding it:
-    /// they get a token that only works from inside them.
+    /// Isles stores the provider's key. A sandbox gets a token that only works
+    /// from inside that sandbox, never the key.
     Connection {
         #[command(subcommand)]
         command: connection::Command,
@@ -290,7 +290,7 @@ fn locate(name: Option<&str>) -> anyhow::Result<(Api, String)> {
     match name {
         Some(name) => Ok((Api::from_env()?, format!("/v1/sandboxes/{name}"))),
         None if api::in_sandbox() => Ok((Api::for_this_sandbox()?, "/v1/self".into())),
-        None => bail!("missing sandbox name; it can only be omitted inside a sandbox"),
+        None => bail!("missing sandbox name: only a command run inside a sandbox can omit it"),
     }
 }
 
