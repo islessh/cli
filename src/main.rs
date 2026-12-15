@@ -12,8 +12,8 @@ use clap::{Parser, Subcommand};
 
 use api::Api;
 use commands::{
-    agent, billing, connection, desktop, env, exec, files, key, ports, sandbox, snapshot, ssh,
-    usage,
+    agent, billing, connection, desktop, env, exec, files, key, ports, process, sandbox, snapshot,
+    ssh, usage,
 };
 
 #[derive(Parser)]
@@ -173,12 +173,14 @@ enum Command {
     /// Inside a sandbox, NAME is optional.
     Ports { name: Option<String> },
     /// Run a command
+    ///
+    /// Wakes the sandbox if it is asleep.
     Exec {
         name: String,
         /// Set an environment variable. Repeatable.
         #[arg(short = 'e', long = "env", value_name = "KEY=VALUE")]
         env: Vec<String>,
-        /// Working directory.
+        /// Working directory (`~` is the user's home).
         #[arg(long)]
         cwd: Option<String>,
         /// Run as this user, such as `root`, instead of the sandbox's default user.
@@ -187,21 +189,75 @@ enum Command {
         /// Pass this terminal's stdin to the command.
         #[arg(short = 'i', long)]
         stdin: bool,
-        /// Start it and return at once, printing a process ID for `attach`.
+        /// Run in the background and print the process ID.
         #[arg(short = 'd', long)]
         detach: bool,
-        #[arg(last = true, required = true)]
+        /// Fail if the sandbox is asleep.
+        #[arg(long)]
+        no_wake: bool,
+        #[arg(
+            value_name = "COMMAND",
+            required = true,
+            trailing_var_arg = true,
+            allow_hyphen_values = true
+        )]
         argv: Vec<String>,
     },
     /// Follow a background process
     ///
-    /// From the oldest output still buffered.
+    /// Ctrl+C detaches, and the process keeps running. Wakes the sandbox if it
+    /// is asleep.
     Attach {
         name: String,
         process: u64,
-        /// Pass this terminal's stdin to the process.
+        /// Send this terminal's input. End of input detaches and leaves stdin open.
         #[arg(short = 'i', long)]
         stdin: bool,
+        /// Start at the last N lines.
+        #[arg(long, value_name = "N")]
+        tail: Option<u32>,
+        /// Print the buffered output and exit.
+        #[arg(long)]
+        no_follow: bool,
+        /// Send Ctrl+C to the process.
+        #[arg(long)]
+        forward_signals: bool,
+        /// Fail if the sandbox is asleep.
+        #[arg(long)]
+        no_wake: bool,
+    },
+    /// List processes started with exec
+    ///
+    /// ID is the isles process ID that attach, send and kill take. PID is the
+    /// Linux PID.
+    Ps {
+        name: String,
+        /// Include exited processes.
+        #[arg(short = 'a', long)]
+        all: bool,
+    },
+    /// Signal a process started with exec
+    ///
+    /// PROCESS is the isles process ID from `ps`, not the Linux PID.
+    Kill {
+        name: String,
+        process: u64,
+        /// Signal name or number, such as TERM, INT or KILL.
+        #[arg(short = 's', long, default_value = "TERM")]
+        signal: String,
+    },
+    /// Send a line to a process's stdin
+    Send {
+        name: String,
+        process: u64,
+        #[arg(required_unless_present = "eof")]
+        text: Option<String>,
+        /// Send TEXT without a newline.
+        #[arg(short = 'n', long)]
+        no_newline: bool,
+        /// Close the process's stdin after sending.
+        #[arg(long)]
+        eof: bool,
     },
     /// Write a file
     ///
@@ -439,6 +495,7 @@ async fn run(command: Command) -> anyhow::Result<i32> {
             user,
             stdin,
             detach,
+            no_wake,
             argv,
         } => {
             if let Some(cwd) = &cwd {
@@ -448,26 +505,58 @@ async fn run(command: Command) -> anyhow::Result<i32> {
                 shell::check_path("argument", arg)?;
             }
             shell::warn_split(&argv);
+            // A background process keeps a stdin pipe, so input can be sent later.
             let start = exec::Start::Spawn {
                 argv,
                 env,
                 cwd: cwd.unwrap_or_default(),
-                stdin,
+                stdin: stdin || detach,
                 user: user.unwrap_or_default(),
             };
-            return exec::run(&api, &name, start, stdin, detach).await;
+            let options = exec::Options {
+                stdin: stdin && !detach,
+                detach,
+                forward_signals: true,
+                no_wake,
+            };
+            return exec::run(&api, &name, start, options).await;
         }
         Command::Attach {
             name,
             process,
             stdin,
+            tail,
+            no_follow,
+            forward_signals,
+            no_wake,
         } => {
             let start = exec::Start::Attach {
                 process,
                 from_seq: 0,
+                tail,
+                follow: !no_follow,
             };
-            return exec::run(&api, &name, start, stdin, false).await;
+            let options = exec::Options {
+                stdin,
+                detach: false,
+                forward_signals,
+                no_wake,
+            };
+            return exec::run(&api, &name, start, options).await;
         }
+        Command::Ps { name, all } => process::list(&api, &name, all).await?,
+        Command::Kill {
+            name,
+            process,
+            signal,
+        } => process::kill(&api, &name, process, &signal).await?,
+        Command::Send {
+            name,
+            process,
+            text,
+            no_newline,
+            eof,
+        } => process::send(&api, &name, process, text, !no_newline, eof).await?,
         Command::Write {
             name,
             path,
