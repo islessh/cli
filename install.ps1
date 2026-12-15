@@ -46,7 +46,13 @@ try {
     }
 
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    Move-Item -Force -Path $binary -Destination (Join-Path $dir 'isles.exe')
+    # Windows will not replace a file in place, and not at all while it runs: move the old one aside first.
+    $target = Join-Path $dir 'isles.exe'
+    $old = "$target.old"
+    Remove-Item -Force -Path $old -ErrorAction SilentlyContinue
+    if (Test-Path $target) { Move-Item -Force -Path $target -Destination $old }
+    Move-Item -Path $binary -Destination $target
+    Remove-Item -Force -Path $old -ErrorAction SilentlyContinue
 } finally {
     Remove-Item -Recurse -Force -Path $tmp -ErrorAction SilentlyContinue
 }
