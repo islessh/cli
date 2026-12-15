@@ -145,6 +145,9 @@ fn started_line(event: &Value) -> String {
 struct Session {
     /// Set once the node reports the process started.
     process: Option<u64>,
+    /// Whether this connection follows the process yet. Input sent before it
+    /// does is refused.
+    following: bool,
     /// Sequence number of the last output printed.
     last_seq: Option<u64>,
     stdin: Option<mpsc::Receiver<Vec<u8>>>,
@@ -158,7 +161,7 @@ impl Session {
     async fn follow(&mut self, socket: &mut Socket) -> anyhow::Result<Ended> {
         let (mut stdout, mut stderr) = (tokio::io::stdout(), tokio::io::stderr());
         loop {
-            let forwarding = self.process.is_some();
+            let forwarding = self.following;
             let stdin = &mut self.stdin;
             let input = async {
                 match stdin.as_mut().filter(|_| forwarding) {
@@ -184,6 +187,7 @@ impl Session {
                         match event["ev"].as_str() {
                             Some("started") => {
                                 self.process = event["process"].as_u64();
+                                self.following = true;
                                 if self.options.detach {
                                     println!("{}", started_line(&event));
                                     return Ok(Ended::Detached);
@@ -277,6 +281,7 @@ pub async fn run(api: &Api, name: &str, start: Start, options: Options) -> anyho
     };
     let mut session = Session {
         process: None,
+        following: false,
         last_seq: None,
         stdin: options.stdin.then(read_stdin),
         options,
@@ -292,7 +297,7 @@ pub async fn run(api: &Api, name: &str, start: Start, options: Options) -> anyho
         match session.follow(&mut socket).await? {
             Ended::Exit(code) => return Ok(code),
             Ended::Detached => return Ok(0),
-            Ended::Dropped => {}
+            Ended::Dropped => session.following = false,
         }
         let Some(process) = session.process else {
             bail!("the connection dropped before the process started")
