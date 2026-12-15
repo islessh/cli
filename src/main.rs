@@ -44,7 +44,7 @@ enum Command {
         /// Put it to sleep after this many idle seconds. It wakes on next use.
         #[arg(long, value_name = "SECONDS")]
         idle: Option<u32>,
-        /// Size in units of 2 vCPUs and 4 GiB: 1, 2, 4 or 8.
+        /// Size in units of 2 vCPUs and 4 GiB: 1 or 2.
         #[arg(long, value_name = "UNITS")]
         size: Option<u32>,
         /// Create it in this environment: its variables and secrets are
