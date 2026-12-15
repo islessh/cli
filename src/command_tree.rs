@@ -1,6 +1,5 @@
 //! `isles __commands`: the command tree as JSON, which the docs build turns into reference pages.
 
-use clap::builder::OsStr;
 use clap::{Arg, ArgAction, Command};
 use serde_json::{Value, json};
 
@@ -45,16 +44,24 @@ fn command(cmd: &mut Command, path: &str) -> Value {
 }
 
 fn argument(arg: &Arg) -> Value {
-    let takes_value = matches!(arg.get_action(), ArgAction::Set | ArgAction::Append);
+    // A flag has a value name and a default of its own in clap, which the docs must not show.
+    let takes_value = arg.get_action().takes_values();
     let multiple = matches!(arg.get_action(), ArgAction::Append)
         || arg.get_num_args().is_some_and(|n| n.max_values() > 1);
-    let text = |values: &[OsStr]| {
-        let values = values.iter().map(|v| v.to_string_lossy().into_owned());
-        if takes_value {
-            values.collect()
-        } else {
-            Vec::new()
-        }
+    let (value_names, defaults): (Vec<&str>, Vec<String>) = if takes_value {
+        (
+            arg.get_value_names()
+                .unwrap_or_default()
+                .iter()
+                .map(|name| name.as_str())
+                .collect(),
+            arg.get_default_values()
+                .iter()
+                .map(|value| value.to_string_lossy().into_owned())
+                .collect(),
+        )
+    } else {
+        Default::default()
     };
     let possible: Vec<Value> = arg
         .get_possible_values()
@@ -67,14 +74,14 @@ fn argument(arg: &Arg) -> Value {
         "positional": arg.is_positional(),
         "long": arg.get_long(),
         "short": arg.get_short().map(String::from),
-        "value_names": arg.get_value_names().unwrap_or_default().iter().map(|v| v.as_str()).collect::<Vec<_>>(),
+        "value_names": value_names,
         "help": arg.get_help().map(ToString::to_string),
         "long_help": arg.get_long_help().map(ToString::to_string),
         "required": arg.is_required_set(),
         "takes_value": takes_value,
         "multiple": multiple,
         "last": arg.is_last_set(),
-        "defaults": text(arg.get_default_values()),
+        "defaults": defaults,
         "possible_values": possible,
         "env": arg.get_env().map(|env| env.to_string_lossy().into_owned()),
     })
