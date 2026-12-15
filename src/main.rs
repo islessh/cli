@@ -265,8 +265,20 @@ enum Command {
     },
 }
 
-#[tokio::main]
-async fn main() {
+fn main() {
+    // A debug build of the command tree needs more stack than Windows gives the main thread.
+    let worker = std::thread::Builder::new()
+        .stack_size(8 << 20)
+        .spawn(|| {
+            let runtime =
+                tokio::runtime::Runtime::new().expect("could not start the async runtime");
+            runtime.block_on(start())
+        })
+        .expect("could not start the main thread");
+    let _ = worker.join();
+}
+
+async fn start() {
     let cli = Cli::parse();
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let outcome = match cli.command {
