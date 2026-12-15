@@ -372,7 +372,7 @@ async fn github(api: &Api, command: Github) -> anyhow::Result<()> {
                 .await?;
             println!("{}", install["url"].as_str().unwrap_or_default());
             eprintln!(
-                "install the App there, then run: isles connection github finish <installation id> <code> {}",
+                "install the GitHub App there, then run: isles connection github finish <installation id> <code> {}",
                 install["state"].as_str().unwrap_or_default()
             );
         }

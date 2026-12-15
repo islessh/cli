@@ -63,7 +63,7 @@ pub async fn remove(api: &Api, names: Vec<String>) -> anyhow::Result<()> {
     for name in names {
         api.call(Method::DELETE, &format!("/v1/sandboxes/{name}"), None)
             .await
-            .with_context(|| format!("removing {name}"))?;
+            .with_context(|| format!("could not remove {name}"))?;
     }
     Ok(())
 }
@@ -84,10 +84,10 @@ pub async fn sleep(api: &Api) -> anyhow::Result<()> {
 
 pub async fn whoami(api: &Api) -> anyhow::Result<()> {
     let sandbox = api.call(Method::GET, "/v1/self", None).await?;
-    println!("name   {}", text(&sandbox, "name"));
-    println!("org    {}", text(&sandbox, "org"));
-    println!("host   {}", text(&sandbox, "host"));
-    println!("state  {}", text(&sandbox, "state"));
+    println!("name          {}", text(&sandbox, "name"));
+    println!("organization  {}", text(&sandbox, "org"));
+    println!("host          {}", text(&sandbox, "host"));
+    println!("state         {}", text(&sandbox, "state"));
     for entry in sandbox["exposed"].as_array().into_iter().flatten() {
         let kind = text(entry, "kind");
         println!(

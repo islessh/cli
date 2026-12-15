@@ -39,7 +39,7 @@ fn default_key() -> anyhow::Result<PathBuf> {
         .find(|path| path.exists());
     found.ok_or_else(|| {
         anyhow!(
-            "no public key in {}; create one with ssh-keygen, or pass a file",
+            "no public key in {}: create one with ssh-keygen or pass a file",
             dir.display()
         )
     })
@@ -56,7 +56,7 @@ pub async fn keys(api: &Api, command: KeyCommand) -> anyhow::Result<()> {
                 .with_context(|| format!("could not read {}", path.display()))?;
             if public_key.contains("PRIVATE KEY") {
                 bail!(
-                    "{} is a private key; pass the .pub file next to it",
+                    "{} is a private key: pass the .pub file next to it",
                     path.display()
                 );
             }
@@ -127,6 +127,6 @@ pub async fn connect(api: &Api, name: &str, args: Vec<String>) -> anyhow::Result
         .arg(format!("{user}@{host}"))
         .args(args)
         .status()
-        .context("could not run ssh; is OpenSSH installed?")?;
+        .context("could not run ssh: check that OpenSSH is installed")?;
     Ok(status.code().unwrap_or(255))
 }

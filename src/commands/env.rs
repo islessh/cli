@@ -219,7 +219,7 @@ pub async fn environments(api: &Api, command: EnvironmentCommand) -> anyhow::Res
             for name in names {
                 api.call(Method::DELETE, &format!("/v1/environments/{name}"), None)
                     .await
-                    .with_context(|| format!("removing {name}"))?;
+                    .with_context(|| format!("could not remove {name}"))?;
             }
         }
         EnvironmentCommand::Versions { name } => {

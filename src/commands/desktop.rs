@@ -165,7 +165,7 @@ async fn read_message(
     }
     let length = u32::from_le_bytes([head[1], head[2], head[3], head[4]]) as usize;
     if length > limit {
-        bail!("the stream sent a {length}-byte message, over the {limit}-byte limit");
+        bail!("a {length}-byte stream message exceeds the {limit}-byte limit");
     }
     let mut body = vec![0; length];
     from.read_exact(&mut body)

@@ -279,7 +279,7 @@ fn locate(name: Option<&str>) -> anyhow::Result<(Api, String)> {
     match name {
         Some(name) => Ok((Api::from_env()?, format!("/v1/sandboxes/{name}"))),
         None if api::in_sandbox() => Ok((Api::for_this_sandbox()?, "/v1/self".into())),
-        None => bail!("missing sandbox name: only a command run inside a sandbox can omit it"),
+        None => bail!("missing sandbox name: pass one, or run the command inside a sandbox"),
     }
 }
 
