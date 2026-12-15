@@ -9,21 +9,21 @@ use crate::api::Api;
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// List them
+    /// List variables and secrets
     ///
-    /// List them. Secret values are never shown.
+    /// Secret values are never shown.
     Ls {
-        /// This sandbox's own, not the ones every sandbox inherits.
+        /// List this sandbox's own variables and secrets, not the inherited ones.
         #[arg(short, long, value_name = "NAME")]
         sandbox: Option<String>,
-        /// Those of this environment instead of the default one.
+        /// List this environment's instead of the default environment's.
         #[arg(long, value_name = "NAME", conflicts_with = "sandbox")]
         environment: Option<String>,
     },
-    /// Set them
+    /// Set variables and secrets
     ///
-    /// Set them: `isles env set KEY=VALUE ...`. A lone `KEY` takes its value
-    /// from stdin, which keeps a secret out of the shell's history.
+    /// `isles env set KEY=VALUE ...`. A lone `KEY` takes its value from stdin,
+    /// which keeps a secret out of the shell's history.
     Set {
         /// Set them on this sandbox only.
         #[arg(short, long, value_name = "NAME")]
@@ -37,7 +37,7 @@ pub enum Command {
         #[arg(required = true, value_name = "KEY[=VALUE]")]
         entries: Vec<String>,
     },
-    /// Remove them.
+    /// Remove variables and secrets
     Rm {
         /// Remove them from this sandbox only.
         #[arg(short, long, value_name = "NAME")]
@@ -148,13 +148,12 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
 pub enum EnvironmentCommand {
     /// List environments
     ///
-    /// List environments, with the current version of each and how many
-    /// sandboxes use it.
+    /// Shows the current version of each and how many sandboxes use it.
     Ls,
     /// Create an empty environment
     ///
-    /// Create an empty environment; `isles env set --environment NAME ...`
-    /// fills it. An existing one is left unchanged.
+    /// Fill it with `isles env set --environment NAME ...`. An existing
+    /// environment stays unchanged.
     New {
         name: String,
         /// What it is for.
@@ -163,23 +162,21 @@ pub enum EnvironmentCommand {
     },
     /// Remove environments and their contents
     ///
-    /// Remove environments and their contents. Refused while sandboxes created
-    /// in one exist.
+    /// Fails while sandboxes created in one of them exist.
     Rm {
         #[arg(required = true)]
         names: Vec<String>,
     },
     /// List an environment's versions
     ///
-    /// List an environment's versions, newest first, with what each changed.
+    /// Newest first, with the changes in each.
     Versions {
         #[arg(default_value = "default")]
         name: String,
     },
     /// Show what changed between two versions of an environment
     ///
-    /// Show what changed between two versions of an environment, by name.
-    /// Without TO, compares with the newest.
+    /// Without TO, compares with the newest version.
     Diff {
         name: String,
         from: u32,

@@ -59,10 +59,15 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Write the command tree
+        working-directory: dist
+        run: |
+          chmod +x isles-linux-x86_64
+          ./isles-linux-x86_64 __commands > commands.json
       - name: Publish the release
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum isles-* > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes isles-* SHA256SUMS
+          sha256sum isles-* commands.json > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes isles-* commands.json SHA256SUMS

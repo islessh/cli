@@ -1,4 +1,5 @@
 mod api;
+mod command_tree;
 mod commands;
 mod credentials;
 mod login;
@@ -7,7 +8,7 @@ mod node;
 use std::path::PathBuf;
 
 use anyhow::{anyhow, bail};
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 
 use api::Api;
 use commands::{
@@ -147,7 +148,7 @@ enum Command {
     /// Expose a port publicly
     ///
     /// Over HTTPS with no token needed, or with --raw over TCP and UDP at a
-    /// dedicated address. `isles expose NAME PORT`; inside a sandbox the name
+    /// dedicated address. `isles expose NAME PORT`. Inside a sandbox the name
     /// may be omitted.
     Expose {
         #[arg(value_name = "[NAME] PORT", num_args = 1..=2, required = true)]
@@ -252,6 +253,8 @@ enum Command {
         #[command(subcommand)]
         command: agent::Command,
     },
+    #[command(name = "__commands", hide = true)]
+    Tree,
 }
 
 #[tokio::main]
@@ -261,6 +264,10 @@ async fn main() {
     let outcome = match cli.command {
         Command::Login { key } => login::run(key).await.map(|()| 0),
         Command::Logout => api::logout().map(|()| 0),
+        Command::Tree => {
+            command_tree::print(Cli::command());
+            Ok(0)
+        }
         command => run(command).await,
     };
     // exit() rather than return: a thread blocked reading stdin would keep the process alive.
@@ -351,6 +358,7 @@ async fn run(command: Command) -> anyhow::Result<i32> {
     match command {
         Command::Login { .. }
         | Command::Logout
+        | Command::Tree
         | Command::Stop { .. }
         | Command::Sleep
         | Command::Whoami

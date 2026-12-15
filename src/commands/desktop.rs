@@ -16,13 +16,13 @@ pub enum Command {
     /// Starts the desktop if it is not running.
     Screenshot {
         name: String,
-        /// Where to write it; `-` is stdout. Defaults to `<name>.png`.
+        /// Where to write it, or `-` for stdout. Defaults to `<name>.png`.
         file: Option<PathBuf>,
     },
     /// Print a link that shows the desktop in a browser
     ///
-    /// Pointer, keyboard and clipboard. Anyone with the link controls the
-    /// sandbox until it expires, in an hour.
+    /// The page takes pointer, keyboard and clipboard input. Anyone with the
+    /// link controls the sandbox until the link expires, in an hour.
     Open {
         name: String,
         /// Start with the statistics overlay showing.
@@ -31,19 +31,19 @@ pub enum Command {
     },
     /// Click at a position
     ///
-    /// Click at a position, in desktop pixels from the top left
+    /// X and Y are desktop pixels from the top left.
     Click {
         name: String,
         x: u16,
         y: u16,
-        /// left, middle or right.
+        /// `left`, `middle` or `right`.
         #[arg(long, default_value = "left")]
         button: String,
         /// Click twice.
         #[arg(long)]
         double: bool,
     },
-    /// Type text into whatever has keyboard focus.
+    /// Type text into the focused window
     Type { name: String, text: String },
     /// Press a key or a combination
     ///
@@ -51,15 +51,15 @@ pub enum Command {
     Key { name: String, keys: String },
     /// Print the text on the sandbox's clipboard
     ///
-    /// Print the text on the sandbox's clipboard, or with TEXT, replace it
+    /// With TEXT, replace it instead.
     Clipboard { name: String, text: Option<String> },
     /// Scroll the wheel by notches
     ///
-    /// Negative is up.
+    /// Negative numbers scroll up.
     Scroll { name: String, notches: i16 },
     /// Record the desktop stream to an IVF file
     ///
-    /// AV1), as a viewer would receive it.
+    /// The stream is AV1, as a viewer receives it.
     Record {
         name: String,
         file: PathBuf,

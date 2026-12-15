@@ -8,12 +8,12 @@ use crate::api::Api;
 pub enum Command {
     /// List agents
     ///
-    /// The connection each runs on, and the kinds it can run on.
+    /// Shows each agent's connection and the connection kinds it supports.
     Ls,
     /// Run an agent on a connection
     ///
-    /// `isles agent use codex chatgpt`. The connection is added to the default
-    /// environment if it is not in it.
+    /// `isles agent use codex chatgpt`. Adds the connection to the default
+    /// environment when it is missing there.
     Use {
         agent: String,
         connection: String,

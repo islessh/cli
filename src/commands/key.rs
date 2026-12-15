@@ -8,8 +8,8 @@ use crate::api::Api;
 pub enum Command {
     /// Create an API key
     ///
-    /// Create an API key and print it. It is shown only this once. It cannot
-    /// have more permissions than the key that creates it.
+    /// Prints the key once. It cannot have more permissions than the key that
+    /// creates it.
     Create {
         name: String,
         /// A permission, such as sandboxes:use. Repeatable, or comma-separated.
@@ -28,17 +28,17 @@ pub enum Command {
         /// Limit it to this environment. Repeatable.
         #[arg(long = "environment", value_name = "NAME")]
         environments: Vec<String>,
-        /// When it expires, in RFC 3339: 2027-01-31T00:00:00Z. Without it, never.
+        /// Expiry time in RFC 3339: 2027-01-31T00:00:00Z. Without it, the key never expires.
         #[arg(long, value_name = "TIME")]
         expires: Option<String>,
     },
-    /// List the org's API keys
+    /// List API keys
     ///
-    /// List the org's API keys and what each may do.
+    /// Shows each key's permissions.
     Ls,
     /// Revoke an API key
     ///
-    /// Revoke an API key. It stops working within a few seconds.
+    /// The key stops working within a few seconds.
     Rm { id: String },
 }
 
