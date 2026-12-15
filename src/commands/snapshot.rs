@@ -7,14 +7,14 @@ use crate::api::Api;
 pub enum Command {
     /// Save a sandbox as it is now
     ///
-    /// Save a sandbox as it is now: its disk, and its memory if it is running.
-    /// Inside a sandbox the name may be omitted: it saves itself.
+    /// Saves its disk, and its memory if it is running. Inside a sandbox the
+    /// name may be omitted: it saves itself.
     New { name: Option<String> },
     /// List snapshots.
     Ls,
     /// Remove a snapshot
     ///
-    /// Remove a snapshot. Sandboxes created from it are unaffected.
+    /// Sandboxes created from it are unaffected.
     Rm { id: String },
 }
 

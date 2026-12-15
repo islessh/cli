@@ -156,7 +156,7 @@ enum Command {
     /// Expose a port publicly
     ///
     /// Over HTTPS with no token needed, or with --raw over TCP and UDP at a
-    /// dedicated address. `isles expose NAME PORT`; inside a sandbox the name
+    /// dedicated address. `isles expose NAME PORT`. Inside a sandbox the name
     /// may be omitted.
     Expose {
         #[arg(value_name = "[NAME] PORT", num_args = 1..=2, required = true)]
@@ -234,9 +234,9 @@ enum Command {
     /// Manage variables and secrets
     ///
     /// Sandboxes get them as environment variables. By default they apply to
-    /// every sandbox; with --environment, to sandboxes created in that
-    /// environment; with --sandbox, to that sandbox only. A sandbox picks them
-    /// up at its next start.
+    /// every sandbox. With --environment, they apply to sandboxes created in
+    /// that environment, and with --sandbox, to that sandbox only. A sandbox
+    /// picks them up at its next start.
     Env {
         #[command(subcommand)]
         command: env::Command,
@@ -259,7 +259,7 @@ enum Command {
     },
     /// Choose each coding agent's connection
     ///
-    /// So that it works in every sandbox without manual setup.
+    /// Each agent then works in every sandbox without setup.
     Agent {
         #[command(subcommand)]
         command: agent::Command,

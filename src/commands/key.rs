@@ -8,8 +8,8 @@ use crate::api::Api;
 pub enum Command {
     /// Create an API key
     ///
-    /// Create an API key and print it. It is shown only this once. It cannot
-    /// have more permissions than the key that creates it.
+    /// Prints the key once. It cannot have more permissions than the key that
+    /// creates it.
     Create {
         name: String,
         /// A permission, such as sandboxes:use. Repeatable, or comma-separated.
@@ -34,11 +34,11 @@ pub enum Command {
     },
     /// List the org's API keys
     ///
-    /// List the org's API keys and what each may do.
+    /// Shows what each key may do.
     Ls,
     /// Revoke an API key
     ///
-    /// Revoke an API key. It stops working within a few seconds.
+    /// The key stops working within a few seconds.
     Rm { id: String },
 }
 

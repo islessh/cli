@@ -11,12 +11,12 @@ use crate::api::Api;
 pub enum Command {
     /// List connections
     ///
-    /// With the environments that include each one and the address sandboxes
-    /// use it at
+    /// Shows the environments that include each one and the address sandboxes
+    /// reach it at.
     Ls,
-    /// List the providers
+    /// List connection presets
     ///
-    /// List the providers a connection can be created for with only a key
+    /// Each preset is a provider a connection can be created for with only a key.
     Presets,
     /// Create a connection
     ///
@@ -53,7 +53,7 @@ pub enum Command {
     /// Create a connection by signing in to a subscription
     ///
     /// `isles connection sign-in chatgpt` or `grok` prints a page to open and a
-    /// code to enter there, then waits; `isles connection sign-in claude` reads
+    /// code to enter there, then waits. `isles connection sign-in claude` reads
     /// the token printed by `claude setup-token` from stdin. Signing in again under
     /// the same name renews that connection's tokens.
     SignIn {
@@ -71,15 +71,15 @@ pub enum Command {
         #[command(subcommand)]
         command: Github,
     },
-    /// Replace its key with one read from stdin.
+    /// Replace a connection's key with one read from stdin.
     Rotate { name: String },
-    /// Refuse every request through it
+    /// Block every request through a connection
     ///
-    /// Refuse every request through it from now on, without removing it
+    /// The connection stays until removed. `unblock` lets requests through again.
     Block { name: String },
-    /// Let requests through it again.
+    /// Let requests through a blocked connection again.
     Unblock { name: String },
-    /// Add it to an environment
+    /// Add a connection to an environment
     ///
     /// The default one unless --environment is given. Its sandboxes can use it
     /// from their next start.
@@ -89,7 +89,7 @@ pub enum Command {
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
-    /// Remove it from an environment
+    /// Remove a connection from an environment
     ///
     /// The default one unless --environment is given. Sandboxes lose it at once.
     Detach {

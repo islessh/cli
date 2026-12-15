@@ -16,7 +16,7 @@ pub enum Command {
     /// Starts the desktop if it is not running.
     Screenshot {
         name: String,
-        /// Where to write it; `-` is stdout. Defaults to `<name>.png`.
+        /// Where to write it, or `-` for stdout. Defaults to `<name>.png`.
         file: Option<PathBuf>,
     },
     /// Print a link that shows the desktop in a browser
@@ -31,7 +31,7 @@ pub enum Command {
     },
     /// Click at a position
     ///
-    /// Click at a position, in desktop pixels from the top left
+    /// X and Y are desktop pixels from the top left.
     Click {
         name: String,
         x: u16,
@@ -51,7 +51,7 @@ pub enum Command {
     Key { name: String, keys: String },
     /// Print the text on the sandbox's clipboard
     ///
-    /// Print the text on the sandbox's clipboard, or with TEXT, replace it
+    /// With TEXT, replace it instead.
     Clipboard { name: String, text: Option<String> },
     /// Scroll the wheel by notches
     ///
@@ -59,7 +59,7 @@ pub enum Command {
     Scroll { name: String, notches: i16 },
     /// Record the desktop stream to an IVF file
     ///
-    /// AV1), as a viewer would receive it.
+    /// The stream is AV1, as a viewer receives it.
     Record {
         name: String,
         file: PathBuf,
