@@ -115,6 +115,29 @@ impl Node {
         Ok(builder.build()?)
     }
 
+    pub async fn sleep(&self) -> anyhow::Result<()> {
+        let response = self
+            .http()?
+            .post(format!("{}/v1/sleep", self.url))
+            .bearer_auth(&self.token)
+            .send()
+            .await
+            .with_context(|| format!("could not reach {}", self.host()))?;
+        if !response.status().is_success() {
+            let status = response.status();
+            let reason = response.text().await.unwrap_or_default();
+            bail!(
+                "{}",
+                if reason.is_empty() {
+                    status.to_string()
+                } else {
+                    reason
+                }
+            );
+        }
+        Ok(())
+    }
+
     pub fn viewer_url(&self) -> &str {
         &self.viewer
     }

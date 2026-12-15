@@ -12,7 +12,8 @@ use clap::{Parser, Subcommand};
 
 use api::Api;
 use commands::{
-    agent, billing, connection, desktop, env, exec, files, key, sandbox, snapshot, ssh, usage,
+    agent, billing, connection, desktop, env, exec, files, key, ports, sandbox, snapshot, ssh,
+    usage,
 };
 
 #[derive(Parser)]
@@ -55,7 +56,7 @@ enum Command {
     },
     /// Set the idle time before sleep
     ///
-    /// In seconds. 0 means never.
+    /// Seconds of no use before the sandbox sleeps (0: never).
     Idle { name: String, seconds: u32 },
     /// List sandboxes
     Ls,
@@ -69,13 +70,13 @@ enum Command {
     /// Frees its memory. Inside a sandbox the name may be omitted: it stops
     /// itself, and stays stopped until its owner starts it.
     Stop { name: Option<String> },
-    /// Put this sandbox to sleep
+    /// Put a sandbox to sleep
     ///
-    /// Only inside a sandbox. It wakes on next use.
-    Sleep,
-    /// Show this sandbox
+    /// It wakes on next use. Inside a sandbox, NAME is optional.
+    Sleep { name: Option<String> },
+    /// Show the organization and API key in use
     ///
-    /// Only inside a sandbox: its name, its org and what it exposes.
+    /// Inside a sandbox, shows the sandbox instead.
     Whoami,
     /// Start a stopped sandbox
     Start { name: String },
@@ -147,27 +148,30 @@ enum Command {
     },
     /// Print a port's HTTPS address
     ///
-    /// `isles url NAME PORT`. Inside a sandbox the name may be omitted, and so
-    /// may the port, which prints the sandbox's hostname.
+    /// Until `isles expose` opens the port, the address carries the sandbox's
+    /// token. Inside a sandbox, NAME and PORT are optional.
     Url {
         #[arg(value_name = "[NAME] PORT", num_args = 0..=2)]
         target: Vec<String>,
     },
-    /// Expose a port publicly
+    /// Open a port to the public
     ///
-    /// Over HTTPS with no token needed, or with --raw over TCP and UDP at a
-    /// dedicated address. `isles expose NAME PORT`; inside a sandbox the name
-    /// may be omitted.
+    /// HTTPS by default, raw TCP and UDP with --raw. Inside a sandbox, NAME is
+    /// optional.
     Expose {
         #[arg(value_name = "[NAME] PORT", num_args = 1..=2, required = true)]
         target: Vec<String>,
         /// For services that are not HTTP: a database, a game server, a VPN.
         #[arg(long, conflicts_with = "close")]
         raw: bool,
-        /// Stop exposing the port, however it was exposed.
+        /// Close the port.
         #[arg(long)]
         close: bool,
     },
+    /// List open ports
+    ///
+    /// Inside a sandbox, NAME is optional.
+    Ports { name: Option<String> },
     /// Run a command
     Exec {
         name: String,
@@ -356,17 +360,22 @@ async fn run(command: Command) -> anyhow::Result<i32> {
             snapshot::save(&api, &path).await?;
             return Ok(0);
         }
-        Command::Sleep | Command::Whoami => {
-            if !api::in_sandbox() {
-                bail!("this command only works inside a sandbox");
-            }
+        Command::Ports { name } => {
+            let (api, path) = locate(name.as_deref())?;
+            ports::list(&api, &path).await?;
+            return Ok(0);
+        }
+        Command::Sleep { name: None } | Command::Whoami if api::in_sandbox() => {
             let api = Api::for_this_sandbox()?;
-            if matches!(command, Command::Sleep) {
-                sandbox::sleep(&api).await?;
-            } else {
+            if matches!(command, Command::Whoami) {
                 sandbox::whoami(&api).await?;
+            } else {
+                sandbox::sleep(&api).await?;
             }
             return Ok(0);
+        }
+        Command::Sleep { name: None } => {
+            bail!("missing sandbox name; it can only be omitted inside a sandbox")
         }
         _ => {}
     }
@@ -376,13 +385,15 @@ async fn run(command: Command) -> anyhow::Result<i32> {
         Command::Login { .. }
         | Command::Logout
         | Command::Stop { .. }
-        | Command::Sleep
-        | Command::Whoami
+        | Command::Sleep { name: None }
         | Command::Url { .. }
         | Command::Expose { .. }
+        | Command::Ports { .. }
         | Command::Snapshot { command: None } => {
             unreachable!("handled above")
         }
+        Command::Sleep { name: Some(name) } => sandbox::sleep_named(&api, &name).await?,
+        Command::Whoami => sandbox::signed_in(&api).await?,
         Command::New {
             name,
             from,

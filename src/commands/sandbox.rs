@@ -82,6 +82,33 @@ pub async fn sleep(api: &Api) -> anyhow::Result<()> {
     Ok(())
 }
 
+pub async fn sleep_named(api: &Api, name: &str) -> anyhow::Result<()> {
+    let sandbox = api.sandbox(name).await?;
+    match text(&sandbox, "state") {
+        "asleep" => Ok(()),
+        "running" => crate::node::Node::from_sandbox(&sandbox)?.sleep().await,
+        state => bail!("sandbox {name} is {state}: it must be running to sleep"),
+    }
+}
+
+pub async fn signed_in(api: &Api) -> anyhow::Result<()> {
+    let me = api.call(Method::GET, "/v1/whoami", None).await?;
+    println!(
+        "organization  {} ({})",
+        text(&me, "org"),
+        text(&me, "org_name")
+    );
+    if me["key"].is_object() {
+        let key = &me["key"];
+        println!(
+            "api key       {} ({})",
+            text(key, "name"),
+            text(key, "prefix")
+        );
+    }
+    Ok(())
+}
+
 pub async fn whoami(api: &Api) -> anyhow::Result<()> {
     let sandbox = api.call(Method::GET, "/v1/self", None).await?;
     println!("name   {}", text(&sandbox, "name"));
@@ -152,20 +179,27 @@ pub async fn url(api: &Api, path: &str, port: Option<u16>) -> anyhow::Result<()>
         println!("{}", text(&sandbox, "host"));
         return Ok(());
     };
-    let is_public =
-        |entry: &Value| entry["port"].as_u64() == Some(port.into()) && entry["kind"] == "https";
-    let public = sandbox["exposed"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .any(is_public);
-    if public {
-        println!("{}", port_url(&sandbox, port));
-        return Ok(());
-    }
+    let open = super::ports::open(&sandbox);
+    let entry = open
+        .iter()
+        .find(|entry| entry["port"].as_u64() == Some(port.into()));
+    let note = match entry {
+        Some(entry) if entry["kind"] == "https" => {
+            println!("{}", port_url(&sandbox, port));
+            return Ok(());
+        }
+        Some(entry) => format!(
+            "port {port} is open as raw TCP and UDP at {}: this HTTPS address carries the sandbox's token",
+            super::ports::address(entry)
+        ),
+        None => format!("port {port} is not open: this address carries the sandbox's token"),
+    };
     // A private port's URL carries the sandbox's token, so it opens in a browser as is.
     match sandbox["url_token"].as_str() {
-        Some(token) => println!("{}?isles_token={token}", port_url(&sandbox, port)),
+        Some(token) => {
+            eprintln!("{note}");
+            println!("{}?isles_token={token}", port_url(&sandbox, port))
+        }
         None => bail!(
             "port {port} is not exposed, and this key cannot open the sandbox's private ports: it needs the sandboxes:use permission"
         ),
