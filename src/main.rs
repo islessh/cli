@@ -25,7 +25,7 @@ struct Cli {
 enum Command {
     /// Sign in
     ///
-    /// Signs in through the browser. Without a terminal, reads an API key from stdin.
+    /// Opens the browser. Without a terminal, reads an API key from stdin.
     Login {
         /// Read an API key from stdin.
         #[arg(long)]
@@ -65,8 +65,8 @@ enum Command {
     },
     /// Stop a sandbox
     ///
-    /// Frees its memory. Inside a sandbox, omit the name to stop that sandbox.
-    /// It stays stopped until its owner starts it.
+    /// Frees its memory. Inside a sandbox, omit the name to stop that sandbox:
+    /// only its owner can start it again.
     Stop { name: Option<String> },
     /// Put this sandbox to sleep
     ///
@@ -74,7 +74,7 @@ enum Command {
     Sleep,
     /// Show this sandbox
     ///
-    /// Only inside a sandbox: its name, its org and what it exposes.
+    /// Only inside a sandbox. Shows its name, organization, host, state and ports.
     Whoami,
     /// Start a stopped sandbox
     Start { name: String },
@@ -83,15 +83,13 @@ enum Command {
     /// Copies its memory too. The original keeps running.
     Fork {
         name: String,
-        /// Names for the copies. Without any, names are generated.
+        /// Names for the copies. Without names, Isles generates them.
         names: Vec<String>,
         /// How many copies to make when no names are given.
         #[arg(short = 'n', long, default_value_t = 1)]
         count: usize,
     },
     /// Drive a sandbox's desktop
-    ///
-    /// Screenshots, pointer and keyboard.
     Desktop {
         #[command(subcommand)]
         command: desktop::Command,
@@ -104,9 +102,6 @@ enum Command {
         command: Option<snapshot::Command>,
     },
     /// Show usage against limits
-    ///
-    /// Shows sandboxes, snapshots and snapshot storage. With --days, shows
-    /// running time per day.
     Usage {
         /// Show running time by day and by sandbox for the last N days, up
         /// to today (UTC). N defaults to 30.
@@ -114,9 +109,6 @@ enum Command {
         days: Option<u32>,
     },
     /// Show balance, spend and prices
-    ///
-    /// With --ledger, shows payments, credits and charges. With --cap or
-    /// --auto-top-up, changes that setting.
     Billing {
         /// Show the newest N ledger entries. N defaults to 20.
         #[arg(long, value_name = "N", num_args = 0..=1, default_missing_value = "20")]
@@ -135,7 +127,7 @@ enum Command {
     /// Set outbound network access
     Egress {
         name: String,
-        /// open, deny or allow.
+        /// `open`, `deny` or `allow`.
         mode: String,
         /// With allow: an address range that stays reachable. Repeatable.
         #[arg(long = "cidr")]
@@ -232,18 +224,15 @@ enum Command {
     },
     /// Manage variables and secrets
     ///
-    /// Sandboxes get them as environment variables. By default they apply to
-    /// every sandbox; with --environment, to sandboxes created in that
-    /// environment; with --sandbox, to that sandbox only. A sandbox picks them
-    /// up at its next start.
+    /// Sandboxes get them as environment variables at their next start.
     Env {
         #[command(subcommand)]
         command: env::Command,
     },
     /// Manage environments
     ///
-    /// An environment is a named set of variables and secrets a sandbox can be
-    /// created in.
+    /// An environment is a named set of variables, secrets and connections.
+    /// Each sandbox is created in one.
     Environment {
         #[command(subcommand)]
         command: env::EnvironmentCommand,
@@ -258,7 +247,7 @@ enum Command {
     },
     /// Choose each coding agent's connection
     ///
-    /// So that it works in every sandbox without manual setup.
+    /// Each agent then works in every sandbox without setup.
     Agent {
         #[command(subcommand)]
         command: agent::Command,
