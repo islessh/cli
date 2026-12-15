@@ -1,10 +1,50 @@
+use anyhow::Context as _;
 use reqwest::Method;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::api::Api;
 
 fn text(value: &Value) -> &str {
     value.as_str().unwrap_or("-")
+}
+
+/// Dollars as micro-dollars, or `off` as null.
+fn micros(dollars: &str) -> anyhow::Result<Value> {
+    if dollars == "off" {
+        return Ok(Value::Null);
+    }
+    let dollars: f64 = dollars
+        .trim_start_matches('$')
+        .parse()
+        .with_context(|| format!("expected a number of dollars or off, got {dollars}"))?;
+    Ok(json!((dollars * 1e6).round() as i64))
+}
+
+pub async fn cap(api: &Api, dollars: &str, sandbox: Option<&str>) -> anyhow::Result<()> {
+    let body = json!({ "spend_cap_micros": micros(dollars)? });
+    let path = match sandbox {
+        Some(name) => format!("/v1/sandboxes/{name}"),
+        None => "/v1/billing".into(),
+    };
+    api.call(Method::PATCH, &path, Some(body)).await?;
+    Ok(())
+}
+
+pub async fn auto_top_up(api: &Api, setting: &str) -> anyhow::Result<()> {
+    let setting = match setting.split_once(':') {
+        Some((below, add)) => {
+            json!({ "below_micros": micros(below)?, "amount_micros": micros(add)? })
+        }
+        None if setting == "off" => Value::Null,
+        None => anyhow::bail!("--auto-top-up takes BELOW:ADD in dollars, such as 5:20, or off"),
+    };
+    api.call(
+        Method::PATCH,
+        "/v1/billing",
+        Some(json!({ "auto_top_up": setting })),
+    )
+    .await?;
+    Ok(())
 }
 
 pub async fn show(api: &Api) -> anyhow::Result<()> {
@@ -44,6 +84,42 @@ pub async fn show(api: &Api) -> anyhow::Result<()> {
         row(
             "runs out",
             format!("{} at what is running now", text(&billing["runs_out_at"])),
+        );
+    }
+    let dollars = |micros: &Value| format!("${:.2}", micros.as_f64().unwrap_or_default() / 1e6);
+    let spend = &billing["spend"];
+    row(
+        "spent this month",
+        if spend["cap_micros"].is_null() {
+            format!("${}, no cap", text(&spend["spent"]))
+        } else {
+            format!(
+                "${} of a cap of {}",
+                text(&spend["spent"]),
+                dollars(&spend["cap_micros"])
+            )
+        },
+    );
+    for sandbox in spend["sandboxes"].as_array().into_iter().flatten() {
+        row(
+            "",
+            format!(
+                "{}: {} of a cap of {}",
+                text(&sandbox["name"]),
+                dollars(&sandbox["spent_micros"]),
+                dollars(&sandbox["cap_micros"])
+            ),
+        );
+    }
+    let top_up = &billing["auto_top_up"];
+    if top_up["enabled"].as_bool().unwrap_or_default() {
+        row(
+            "auto top-up",
+            format!(
+                "{} when the balance falls below {}",
+                dollars(&top_up["amount_micros"]),
+                dollars(&top_up["below_micros"])
+            ),
         );
     }
     if !billing["depleted_at"].is_null() {

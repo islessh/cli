@@ -113,13 +113,24 @@ enum Command {
         #[arg(long, value_name = "N", num_args = 0..=1, default_missing_value = "30")]
         days: Option<u32>,
     },
-    /// Show balance and prices
+    /// Show balance, spend and prices
     ///
-    /// With --ledger, payments, credits and charges instead.
+    /// With --ledger, payments, credits and charges instead. With --cap or
+    /// --auto-top-up, change that setting.
     Billing {
         /// Show the newest N ledger entries. N defaults to 20.
         #[arg(long, value_name = "N", num_args = 0..=1, default_missing_value = "20")]
         ledger: Option<u32>,
+        /// Cap spend per calendar month (UTC), in dollars, or `off`.
+        #[arg(long, value_name = "DOLLARS", conflicts_with = "ledger")]
+        cap: Option<String>,
+        /// With --cap: cap this sandbox's running cost instead of the org's spend.
+        #[arg(long, value_name = "NAME", requires = "cap")]
+        sandbox: Option<String>,
+        /// Charge the card on file ADD dollars when the balance falls below
+        /// BELOW, or `off`.
+        #[arg(long, value_name = "BELOW:ADD", conflicts_with_all = ["ledger", "cap"])]
+        auto_top_up: Option<String>,
     },
     /// Set outbound network access
     Egress {
@@ -376,9 +387,19 @@ async fn run(command: Command) -> anyhow::Result<i32> {
         } => snapshot::run(&api, command).await?,
         Command::Usage { days: None } => usage::show(&api).await?,
         Command::Usage { days: Some(days) } => usage::by_day(&api, days).await?,
-        Command::Billing { ledger: None } => billing::show(&api).await?,
+        Command::Billing {
+            cap: Some(dollars),
+            sandbox,
+            ..
+        } => billing::cap(&api, &dollars, sandbox.as_deref()).await?,
+        Command::Billing {
+            auto_top_up: Some(setting),
+            ..
+        } => billing::auto_top_up(&api, &setting).await?,
+        Command::Billing { ledger: None, .. } => billing::show(&api).await?,
         Command::Billing {
             ledger: Some(limit),
+            ..
         } => billing::ledger(&api, limit).await?,
         Command::Desktop { command } => desktop::run(&api, command).await?,
         Command::Egress {

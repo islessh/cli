@@ -37,9 +37,13 @@ pub enum Command {
         #[arg(long)]
         format: Option<String>,
         /// A variable set in the sandbox, with `{url}` for the address it
-        /// reaches the first host at and `{token}` for its token. Repeatable.
+        /// uses the connection at and `{token}` for its token. Repeatable.
         #[arg(long = "var", value_name = "NAME=VALUE")]
         variables: Vec<String>,
+        /// It is an MCP server at this path of the first host: `--mcp /mcp`.
+        /// Every agent running on a connection is given it.
+        #[arg(long, value_name = "PATH")]
+        mcp: Option<String>,
         /// Do not add it to the default environment: no sandbox can use it
         /// until an environment includes it.
         #[arg(long)]
@@ -47,16 +51,24 @@ pub enum Command {
     },
     /// Create a connection by signing in to a subscription
     ///
-    /// `isles connection sign-in chatgpt` prints a page to open and a code to
-    /// enter there, then waits; `isles connection sign-in claude` reads the
-    /// token printed by `claude setup-token` from stdin. Signing in again under
+    /// `isles connection sign-in chatgpt` or `grok` prints a page to open and a
+    /// code to enter there, then waits; `isles connection sign-in claude` reads
+    /// the token printed by `claude setup-token` from stdin. Signing in again under
     /// the same name renews that connection's tokens.
     SignIn {
-        /// `claude` or `chatgpt`.
+        /// `claude`, `chatgpt` or `grok`.
         provider: String,
         /// Name for the connection. Defaults to the provider.
         #[arg(long)]
         name: Option<String>,
+    },
+    /// Connect GitHub repositories
+    ///
+    /// Through an installation of the Isles GitHub App: sandboxes can clone
+    /// and push to the repositories the connection covers.
+    Github {
+        #[command(subcommand)]
+        command: Github,
     },
     /// Replace its key with one read from stdin.
     Rotate { name: String },
@@ -66,18 +78,62 @@ pub enum Command {
     Block { name: String },
     /// Let requests through it again.
     Unblock { name: String },
-    /// Add it to the default environment
+    /// Add it to an environment
     ///
-    /// Every sandbox can use it from its next start.
-    Attach { name: String },
-    /// Remove it from the default environment
+    /// The default one unless --environment is given. Its sandboxes can use it
+    /// from their next start.
+    Attach {
+        name: String,
+        /// The environment, instead of the default one.
+        #[arg(long, value_name = "NAME")]
+        environment: Option<String>,
+    },
+    /// Remove it from an environment
     ///
-    /// Sandboxes lose it at once.
-    Detach { name: String },
+    /// The default one unless --environment is given. Sandboxes lose it at once.
+    Detach {
+        name: String,
+        /// The environment, instead of the default one.
+        #[arg(long, value_name = "NAME")]
+        environment: Option<String>,
+    },
     /// Remove connections and their keys.
     Rm {
         #[arg(required = true)]
         names: Vec<String>,
+    },
+}
+
+#[derive(Subcommand)]
+pub enum Github {
+    /// Print the link to install the App
+    ///
+    /// And the state to pass to `finish` afterwards.
+    Install {
+        /// Name for the connection.
+        #[arg(long, default_value = "github")]
+        name: String,
+    },
+    /// Create the connection from an installation
+    ///
+    /// With the installation ID and code GitHub sent back, and the state
+    /// `install` printed.
+    Finish {
+        installation_id: u64,
+        code: String,
+        state: String,
+    },
+    /// List the repositories the installation can reach
+    Repos { name: String },
+    /// Set the repositories the connection covers
+    ///
+    /// Each as owner/name. With none, no sandbox is given the connection.
+    Cover {
+        name: String,
+        repositories: Vec<String>,
+        /// Narrow what its token may do: `--permission contents=read`. Repeatable.
+        #[arg(long = "permission", value_name = "NAME=LEVEL")]
+        permissions: Vec<String>,
     },
 }
 
@@ -93,8 +149,11 @@ fn read_secret() -> anyhow::Result<String> {
     Ok(value.to_string())
 }
 
-fn default_environment_path(name: &str) -> String {
-    format!("/v1/environments/default/connections/{name}")
+fn environment_path(name: &str, environment: Option<&str>) -> String {
+    format!(
+        "/v1/environments/{}/connections/{name}",
+        environment.unwrap_or("default")
+    )
 }
 
 pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
@@ -170,6 +229,7 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
             header,
             format,
             variables,
+            mcp,
             detached,
         } => {
             let mut body = Map::new();
@@ -194,11 +254,14 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
                 }
                 body.insert("variables".into(), Value::Object(set));
             }
+            if let Some(mcp) = mcp {
+                body.insert("mcp".into(), json!(mcp));
+            }
             body.insert("secret".into(), json!(read_secret()?));
             api.call(Method::POST, "/v1/connections", Some(Value::Object(body)))
                 .await?;
             if !detached {
-                api.call(Method::PUT, &default_environment_path(&name), None)
+                api.call(Method::PUT, &environment_path(&name, None), None)
                     .await?;
             }
         }
@@ -252,6 +315,7 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
                 connection["name"].as_str().unwrap_or_default()
             );
         }
+        Command::Github { command } => github(api, command).await?,
         Command::Rotate { name } => {
             api.call(
                 Method::PATCH,
@@ -276,19 +340,90 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
             )
             .await?;
         }
-        Command::Attach { name } => {
-            api.call(Method::PUT, &default_environment_path(&name), None)
-                .await?;
+        Command::Attach { name, environment } => {
+            let path = environment_path(&name, environment.as_deref());
+            api.call(Method::PUT, &path, None).await?;
         }
-        Command::Detach { name } => {
-            api.call(Method::DELETE, &default_environment_path(&name), None)
-                .await?;
+        Command::Detach { name, environment } => {
+            let path = environment_path(&name, environment.as_deref());
+            api.call(Method::DELETE, &path, None).await?;
         }
         Command::Rm { names } => {
             for name in names {
                 api.call(Method::DELETE, &format!("/v1/connections/{name}"), None)
                     .await?;
             }
+        }
+    }
+    Ok(())
+}
+
+async fn github(api: &Api, command: Github) -> anyhow::Result<()> {
+    match command {
+        Github::Install { name } => {
+            let install = api
+                .call(
+                    Method::GET,
+                    &format!("/v1/github/install?connection={name}"),
+                    None,
+                )
+                .await?;
+            println!("{}", install["url"].as_str().unwrap_or_default());
+            eprintln!(
+                "Install it there, then run: isles connection github finish <installation id> <code> {}",
+                install["state"].as_str().unwrap_or_default()
+            );
+        }
+        Github::Finish {
+            installation_id,
+            code,
+            state,
+        } => {
+            let body = json!({ "installation_id": installation_id, "code": code, "state": state });
+            let connection = api
+                .call(Method::POST, "/v1/github/install", Some(body))
+                .await?;
+            println!(
+                "connection {} to {}",
+                connection["name"].as_str().unwrap_or_default(),
+                connection["github"]["account"].as_str().unwrap_or_default()
+            );
+        }
+        Github::Repos { name } => {
+            let reply = api
+                .call(
+                    Method::GET,
+                    &format!("/v1/connections/{name}/repositories"),
+                    None,
+                )
+                .await?;
+            for repository in reply["repositories"].as_array().into_iter().flatten() {
+                println!("{}", repository["name"].as_str().unwrap_or_default());
+            }
+        }
+        Github::Cover {
+            name,
+            repositories,
+            permissions,
+        } => {
+            let mut body = Map::new();
+            body.insert("repositories".into(), json!(repositories));
+            if !permissions.is_empty() {
+                let mut set = Map::new();
+                for permission in permissions {
+                    let (key, level) = permission.split_once('=').with_context(|| {
+                        format!("--permission takes NAME=LEVEL, got {permission}")
+                    })?;
+                    set.insert(key.to_string(), json!(level));
+                }
+                body.insert("permissions".into(), Value::Object(set));
+            }
+            api.call(
+                Method::PATCH,
+                &format!("/v1/connections/{name}"),
+                Some(Value::Object(body)),
+            )
+            .await?;
         }
     }
     Ok(())
