@@ -214,7 +214,7 @@ impl Session {
                                 eprintln!("warning: {message}");
                                 self.stdin = None;
                             }
-                            Some("error") => bail!("{}", if message.is_empty() { "the process could not be started" } else { message }),
+                            Some("error") => bail!("{}", if message.is_empty() { "could not start the process" } else { message }),
                             _ => {}
                         }
                     }
@@ -276,7 +276,7 @@ pub async fn connect(api: &Api, name: &str, no_wake: bool) -> anyhow::Result<Soc
             bail!("sandbox {name} is asleep: leave out --no-wake to wake it")
         }
         Some("running" | "asleep") => {}
-        Some("stopped") => bail!("{name} is stopped; resume it with `isles start {name}`"),
+        Some("stopped") => bail!("sandbox {name} is stopped: start it with `isles start {name}`"),
         Some(state) => bail!("{name} is {state}; it must be running"),
         None => {}
     }

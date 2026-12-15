@@ -87,7 +87,7 @@ pub async fn sleep_named(api: &Api, name: &str) -> anyhow::Result<()> {
     match text(&sandbox, "state") {
         "asleep" => Ok(()),
         "running" => crate::node::Node::from_sandbox(&sandbox)?.sleep().await,
-        state => bail!("sandbox {name} is {state}: it must be running to sleep"),
+        state => bail!("sandbox {name} is {state}: only a running sandbox can sleep"),
     }
 }
 
@@ -200,9 +200,9 @@ pub async fn url(api: &Api, path: &str, port: Option<u16>) -> anyhow::Result<()>
             eprintln!("{note}");
             println!("{}?isles_token={token}", port_url(&sandbox, port))
         }
-        None => bail!(
-            "port {port} is not exposed, and this key cannot open the sandbox's private ports: it needs the sandboxes:use permission"
-        ),
+        None => {
+            bail!("port {port} is not open and this API key lacks the sandboxes:use permission")
+        }
     }
     Ok(())
 }

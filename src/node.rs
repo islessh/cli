@@ -73,9 +73,7 @@ impl Node {
     pub fn from_sandbox(sandbox: &Value) -> anyhow::Result<Self> {
         // The API leaves `node` out for keys that can read sandboxes but not use them.
         if sandbox["node"].is_null() {
-            bail!(
-                "this key cannot run anything in the sandbox: it needs the sandboxes:use permission"
-            );
+            bail!("this API key lacks the sandboxes:use permission");
         }
         let field = |name: &str| {
             let value = sandbox["node"][name].as_str().map(String::from);

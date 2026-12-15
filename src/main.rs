@@ -56,7 +56,7 @@ enum Command {
     },
     /// Set the idle time before sleep
     ///
-    /// Seconds of no use before the sandbox sleeps (0: never).
+    /// Idle seconds before the sandbox sleeps. 0 means never.
     Idle { name: String, seconds: u32 },
     /// List sandboxes
     Ls,
@@ -186,7 +186,7 @@ enum Command {
         /// Run as this user, such as `root`, instead of the sandbox's default user.
         #[arg(short = 'u', long)]
         user: Option<String>,
-        /// Pass this terminal's stdin to the command. With -d, keep stdin open for send.
+        /// Pass this terminal's stdin to the command. With -d, keep stdin open for `isles send`.
         #[arg(short = 'i', long)]
         stdin: bool,
         /// Run in the background and print the process ID.
@@ -366,7 +366,7 @@ fn locate(name: Option<&str>) -> anyhow::Result<(Api, String)> {
     match name {
         Some(name) => Ok((Api::from_env()?, format!("/v1/sandboxes/{name}"))),
         None if api::in_sandbox() => Ok((Api::for_this_sandbox()?, "/v1/self".into())),
-        None => bail!("missing sandbox name; it can only be omitted inside a sandbox"),
+        None => bail!("missing sandbox name: pass one, or run the command inside a sandbox"),
     }
 }
 
@@ -434,7 +434,7 @@ async fn run(command: Command) -> anyhow::Result<i32> {
             return Ok(0);
         }
         Command::Sleep { name: None } => {
-            bail!("missing sandbox name; it can only be omitted inside a sandbox")
+            bail!("missing sandbox name: pass one, or run the command inside a sandbox")
         }
         _ => {}
     }
