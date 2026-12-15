@@ -4,6 +4,7 @@ mod commands;
 mod credentials;
 mod login;
 mod node;
+mod shell;
 mod ssh_agent;
 mod ssh_setup;
 
@@ -14,7 +15,8 @@ use clap::{CommandFactory, Parser, Subcommand};
 
 use api::Api;
 use commands::{
-    agent, billing, connection, desktop, env, exec, files, key, sandbox, snapshot, ssh, usage,
+    agent, billing, connection, desktop, env, exec, files, key, ports, process, sandbox, snapshot,
+    ssh, usage,
 };
 
 #[derive(Parser)]
@@ -57,7 +59,7 @@ enum Command {
     },
     /// Set the idle time before sleep
     ///
-    /// In seconds. 0 means never.
+    /// Idle seconds before the sandbox sleeps. 0 means never.
     Idle { name: String, seconds: u32 },
     /// List sandboxes
     Ls,
@@ -71,13 +73,13 @@ enum Command {
     /// Frees its memory. Inside a sandbox, omit the name to stop that sandbox:
     /// only its owner can start it again.
     Stop { name: Option<String> },
-    /// Put this sandbox to sleep
+    /// Put a sandbox to sleep
     ///
-    /// Only inside a sandbox. It wakes on next use.
-    Sleep,
-    /// Show this sandbox
+    /// It wakes on next use. Inside a sandbox, NAME is optional.
+    Sleep { name: Option<String> },
+    /// Show the organization and API key in use
     ///
-    /// Only inside a sandbox. Shows its name, organization, host, state and ports.
+    /// Inside a sandbox, shows the sandbox instead.
     Whoami,
     /// Start a stopped sandbox
     Start { name: String },
@@ -141,57 +143,116 @@ enum Command {
     },
     /// Print a port's HTTPS address
     ///
-    /// `isles url NAME PORT`. Inside a sandbox the name may be omitted, and so
-    /// may the port, which prints the sandbox's hostname.
+    /// Until `isles expose` opens the port, the address carries the sandbox's
+    /// token. Inside a sandbox, NAME and PORT are optional.
     Url {
         #[arg(value_name = "[NAME] PORT", num_args = 0..=2)]
         target: Vec<String>,
     },
-    /// Expose a port publicly
+    /// Open a port to the public
     ///
-    /// Over HTTPS with no token needed, or with --raw over TCP and UDP at a
-    /// dedicated address. `isles expose NAME PORT`. Inside a sandbox the name
-    /// may be omitted.
+    /// HTTPS by default, raw TCP and UDP with --raw. Inside a sandbox, NAME is
+    /// optional.
     Expose {
         #[arg(value_name = "[NAME] PORT", num_args = 1..=2, required = true)]
         target: Vec<String>,
         /// For services that are not HTTP: a database, a game server, a VPN.
         #[arg(long, conflicts_with = "close")]
         raw: bool,
-        /// Stop exposing the port, however it was exposed.
+        /// Close the port.
         #[arg(long)]
         close: bool,
     },
+    /// List open ports
+    ///
+    /// Inside a sandbox, NAME is optional.
+    Ports { name: Option<String> },
     /// Run a command
+    ///
+    /// Wakes the sandbox if it is asleep.
     Exec {
         name: String,
         /// Set an environment variable. Repeatable.
         #[arg(short = 'e', long = "env", value_name = "KEY=VALUE")]
         env: Vec<String>,
-        /// Working directory.
+        /// Working directory (`~` is the user's home).
         #[arg(long)]
         cwd: Option<String>,
         /// Run as this user, such as `root`, instead of the sandbox's default user.
         #[arg(short = 'u', long)]
         user: Option<String>,
-        /// Pass this terminal's stdin to the command.
+        /// Pass this terminal's stdin to the command. With -d, keep stdin open for `isles send`.
         #[arg(short = 'i', long)]
         stdin: bool,
-        /// Start it and return at once, printing a process ID for `attach`.
+        /// Run in the background and print the process ID.
         #[arg(short = 'd', long)]
         detach: bool,
-        #[arg(last = true, required = true)]
+        /// Fail if the sandbox is asleep.
+        #[arg(long)]
+        no_wake: bool,
+        #[arg(
+            value_name = "COMMAND",
+            required = true,
+            trailing_var_arg = true,
+            allow_hyphen_values = true
+        )]
         argv: Vec<String>,
     },
     /// Follow a background process
     ///
-    /// From the oldest output still buffered.
+    /// Ctrl+C detaches, and the process keeps running. Wakes the sandbox if it
+    /// is asleep.
     Attach {
         name: String,
         process: u64,
-        /// Pass this terminal's stdin to the process.
+        /// Send this terminal's input. End of input detaches and leaves stdin open.
         #[arg(short = 'i', long)]
         stdin: bool,
+        /// Start at the last N lines.
+        #[arg(long, value_name = "N")]
+        tail: Option<u32>,
+        /// Print the buffered output and exit.
+        #[arg(long)]
+        no_follow: bool,
+        /// Send Ctrl+C to the process.
+        #[arg(long)]
+        forward_signals: bool,
+        /// Fail if the sandbox is asleep.
+        #[arg(long)]
+        no_wake: bool,
+    },
+    /// List processes started with exec
+    ///
+    /// ID is the isles process ID that attach, send and kill take. PID is the
+    /// Linux PID.
+    Ps {
+        name: String,
+        /// Include exited processes.
+        #[arg(short = 'a', long)]
+        all: bool,
+    },
+    /// Signal a process started with exec
+    ///
+    /// PROCESS is the isles process ID from `ps`, not the Linux PID.
+    Kill {
+        name: String,
+        process: u64,
+        /// Signal name or number, such as TERM, INT or KILL.
+        #[arg(short = 's', long, default_value = "TERM")]
+        signal: String,
+    },
+    /// Send a line to a process's stdin
+    Send {
+        name: String,
+        process: u64,
+        #[arg(required_unless_present = "eof")]
+        text: Option<String>,
+        /// Send TEXT without a newline.
+        #[arg(short = 'n', long)]
+        no_newline: bool,
+        /// Close the process's stdin after sending.
+        #[arg(long)]
+        eof: bool,
     },
     /// Write a file
     ///
@@ -259,8 +320,23 @@ enum Command {
     Tree,
 }
 
-#[tokio::main]
-async fn main() {
+fn main() {
+    // Parsing the arguments takes just over 1 MiB of stack in an unoptimized
+    // build, and the main thread has 1 MiB on Windows.
+    let worker = std::thread::Builder::new()
+        .stack_size(8 << 20)
+        .spawn(|| {
+            let runtime =
+                tokio::runtime::Runtime::new().expect("could not start the async runtime");
+            runtime.block_on(start())
+        })
+        .expect("could not start the main thread");
+    if worker.join().is_err() {
+        std::process::exit(101);
+    }
+}
+
+async fn start() {
     let cli = Cli::parse();
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let outcome = match cli.command {
@@ -341,17 +417,22 @@ async fn run(command: Command) -> anyhow::Result<i32> {
             snapshot::save(&api, &path).await?;
             return Ok(0);
         }
-        Command::Sleep | Command::Whoami => {
-            if !api::in_sandbox() {
-                bail!("this command only works inside a sandbox");
-            }
+        Command::Ports { name } => {
+            let (api, path) = locate(name.as_deref())?;
+            ports::list(&api, &path).await?;
+            return Ok(0);
+        }
+        Command::Sleep { name: None } | Command::Whoami if api::in_sandbox() => {
             let api = Api::for_this_sandbox()?;
-            if matches!(command, Command::Sleep) {
-                sandbox::sleep(&api).await?;
-            } else {
+            if matches!(command, Command::Whoami) {
                 sandbox::whoami(&api).await?;
+            } else {
+                sandbox::sleep(&api).await?;
             }
             return Ok(0);
+        }
+        Command::Sleep { name: None } => {
+            bail!("missing sandbox name: pass one, or run the command inside a sandbox")
         }
         _ => {}
     }
@@ -362,13 +443,15 @@ async fn run(command: Command) -> anyhow::Result<i32> {
         | Command::Logout
         | Command::Tree
         | Command::Stop { .. }
-        | Command::Sleep
-        | Command::Whoami
+        | Command::Sleep { name: None }
         | Command::Url { .. }
         | Command::Expose { .. }
+        | Command::Ports { .. }
         | Command::Snapshot { command: None } => {
             unreachable!("handled above")
         }
+        Command::Sleep { name: Some(name) } => sandbox::sleep_named(&api, &name).await?,
+        Command::Whoami => sandbox::signed_in(&api).await?,
         Command::New {
             name,
             from,
@@ -414,8 +497,16 @@ async fn run(command: Command) -> anyhow::Result<i32> {
             user,
             stdin,
             detach,
+            no_wake,
             argv,
         } => {
+            if let Some(cwd) = &cwd {
+                shell::check_cwd(cwd)?;
+            }
+            for arg in &argv {
+                shell::check_path("argument", arg)?;
+            }
+            shell::warn_split(&argv);
             let start = exec::Start::Spawn {
                 argv,
                 env,
@@ -423,26 +514,63 @@ async fn run(command: Command) -> anyhow::Result<i32> {
                 stdin,
                 user: user.unwrap_or_default(),
             };
-            return exec::run(&api, &name, start, stdin, detach).await;
+            let options = exec::Options {
+                stdin: stdin && !detach,
+                detach,
+                forward_signals: true,
+                no_wake,
+            };
+            return exec::run(&api, &name, start, options).await;
         }
         Command::Attach {
             name,
             process,
             stdin,
+            tail,
+            no_follow,
+            forward_signals,
+            no_wake,
         } => {
             let start = exec::Start::Attach {
                 process,
                 from_seq: 0,
+                tail,
+                follow: !no_follow,
             };
-            return exec::run(&api, &name, start, stdin, false).await;
+            let options = exec::Options {
+                stdin,
+                detach: false,
+                forward_signals,
+                no_wake,
+            };
+            return exec::run(&api, &name, start, options).await;
         }
+        Command::Ps { name, all } => process::list(&api, &name, all).await?,
+        Command::Kill {
+            name,
+            process,
+            signal,
+        } => process::kill(&api, &name, process, &signal).await?,
+        Command::Send {
+            name,
+            process,
+            text,
+            no_newline,
+            eof,
+        } => process::send(&api, &name, process, text, !no_newline, eof).await?,
         Command::Write {
             name,
             path,
             file,
             mode,
-        } => files::write(&api, &name, &path, file, mode).await?,
-        Command::Read { name, path } => files::read(&api, &name, &path).await?,
+        } => {
+            shell::check_path("path", &path)?;
+            files::write(&api, &name, &path, file, mode).await?
+        }
+        Command::Read { name, path } => {
+            shell::check_path("path", &path)?;
+            files::read(&api, &name, &path).await?
+        }
         Command::Ssh { name, args } => return ssh::connect(&api, &name, args).await,
         Command::SshKey { command } => ssh::keys(&api, command).await?,
         Command::Key { command } => key::run(&api, command).await?,

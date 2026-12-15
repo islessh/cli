@@ -6,6 +6,8 @@ pub mod env;
 pub mod exec;
 pub mod files;
 pub mod key;
+pub mod ports;
+pub mod process;
 pub mod sandbox;
 pub mod snapshot;
 pub mod ssh;
