@@ -132,9 +132,12 @@ pub async fn connect(api: &Api, name: &str, args: Vec<String>) -> anyhow::Result
             command.arg("-o").arg("IdentitiesOnly=yes");
         }
     }
+    // The sandbox's own name resolves to its node, which saves the gateway a hop to it.
+    let direct = sandbox["host"].as_str().filter(|own| ssh_setup::plain(own));
     if let Some(address) = std::env::var("ISLES_NODE_ADDRESS")
         .ok()
         .filter(|address| !address.is_empty())
+        .or(direct.map(str::to_string))
     {
         command.arg("-o").arg(format!("HostName={address}"));
     }
