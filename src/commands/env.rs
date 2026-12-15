@@ -13,10 +13,10 @@ pub enum Command {
     ///
     /// Secret values are never shown.
     Ls {
-        /// This sandbox's own, not the ones every sandbox inherits.
+        /// List this sandbox's own variables and secrets, not the inherited ones.
         #[arg(short, long, value_name = "NAME")]
         sandbox: Option<String>,
-        /// Those of this environment instead of the default one.
+        /// List this environment's instead of the default environment's.
         #[arg(long, value_name = "NAME", conflicts_with = "sandbox")]
         environment: Option<String>,
     },
@@ -169,7 +169,7 @@ pub enum EnvironmentCommand {
     },
     /// List an environment's versions
     ///
-    /// Newest first, with what each changed.
+    /// Newest first, with the changes in each.
     Versions {
         #[arg(default_value = "default")]
         name: String,

@@ -28,11 +28,11 @@ pub enum Command {
         /// Limit it to this environment. Repeatable.
         #[arg(long = "environment", value_name = "NAME")]
         environments: Vec<String>,
-        /// When it expires, in RFC 3339: 2027-01-31T00:00:00Z. Without it, never.
+        /// Expiry time in RFC 3339: 2027-01-31T00:00:00Z. Without it, the key never expires.
         #[arg(long, value_name = "TIME")]
         expires: Option<String>,
     },
-    /// List the org's API keys
+    /// List API keys
     ///
     /// Shows what each key may do.
     Ls,

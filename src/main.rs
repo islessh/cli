@@ -251,8 +251,8 @@ enum Command {
     },
     /// Manage provider connections
     ///
-    /// Isles holds a provider's key and sandboxes use it without holding it:
-    /// they get a token that only works from inside them.
+    /// Isles stores the provider's key. A sandbox gets a token that only works
+    /// from inside that sandbox, never the key.
     Connection {
         #[command(subcommand)]
         command: connection::Command,

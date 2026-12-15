@@ -21,8 +21,8 @@ pub enum Command {
     },
     /// Print a link that shows the desktop in a browser
     ///
-    /// Pointer, keyboard and clipboard. Anyone with the link controls the
-    /// sandbox until it expires, in an hour.
+    /// The page takes pointer, keyboard and clipboard input. Anyone with the
+    /// link controls the sandbox until the link expires, in an hour.
     Open {
         name: String,
         /// Start with the statistics overlay showing.

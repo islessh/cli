@@ -12,8 +12,8 @@ pub enum Command {
     Ls,
     /// Run an agent on a connection
     ///
-    /// `isles agent use codex chatgpt`. The connection is added to the default
-    /// environment if it is not in it.
+    /// `isles agent use codex chatgpt`. Adds the connection to the default
+    /// environment when it is missing there.
     Use {
         agent: String,
         connection: String,

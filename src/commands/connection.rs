@@ -11,17 +11,17 @@ use crate::api::Api;
 pub enum Command {
     /// List connections
     ///
-    /// Shows the environments that include each one and the address sandboxes
-    /// reach it at.
+    /// Shows the environments that include each connection and the address
+    /// sandboxes reach it at.
     Ls,
     /// List connection presets
     ///
-    /// Each preset is a provider a connection can be created for with only a key.
+    /// A preset is a provider that needs only a key to create a connection.
     Presets,
     /// Create a connection
     ///
-    /// `isles connection add claude --preset anthropic <key`. The key is read
-    /// from stdin and is never shown again.
+    /// `isles connection add claude --preset anthropic <key`. Reads the key
+    /// from stdin. Isles never shows it again.
     Add {
         name: String,
         /// One of `isles connection presets`, or `custom` with --host,
@@ -37,12 +37,12 @@ pub enum Command {
         /// The header's value, with `{secret}` where the key goes: `Bearer {secret}`.
         #[arg(long)]
         format: Option<String>,
-        /// A variable set in the sandbox, with `{url}` for the address it
-        /// uses the connection at and `{token}` for its token. Repeatable.
+        /// A variable to set in the sandbox, with `{url}` for the connection's
+        /// address and `{token}` for the sandbox's token. Repeatable.
         #[arg(long = "var", value_name = "NAME=VALUE")]
         variables: Vec<String>,
-        /// It is an MCP server at this path of the first host: `--mcp /mcp`.
-        /// Every agent running on a connection is given it.
+        /// The connection is an MCP server at this path on the first host:
+        /// `--mcp /mcp`. Every agent that runs on a connection gets it.
         #[arg(long, value_name = "PATH")]
         mcp: Option<String>,
         /// Do not add it to the default environment: no sandbox can use it
@@ -65,8 +65,8 @@ pub enum Command {
     },
     /// Connect GitHub repositories
     ///
-    /// Through an installation of the Isles GitHub App: sandboxes can clone
-    /// and push to the repositories the connection covers.
+    /// Uses an installation of the Isles GitHub App. Sandboxes can clone and
+    /// push to the repositories the connection covers.
     Github {
         #[command(subcommand)]
         command: Github,
@@ -81,8 +81,8 @@ pub enum Command {
     Unblock { name: String },
     /// Add a connection to an environment
     ///
-    /// The default one unless --environment is given. Its sandboxes can use it
-    /// from their next start.
+    /// Uses the default environment unless --environment is set. Its sandboxes
+    /// can use the connection from their next start.
     Attach {
         name: String,
         /// The environment, instead of the default one.
@@ -91,7 +91,8 @@ pub enum Command {
     },
     /// Remove a connection from an environment
     ///
-    /// The default one unless --environment is given. Sandboxes lose it at once.
+    /// Uses the default environment unless --environment is set. Sandboxes lose
+    /// the connection at once.
     Detach {
         name: String,
         /// The environment, instead of the default one.
@@ -109,7 +110,7 @@ pub enum Command {
 pub enum Github {
     /// Print the link to install the App
     ///
-    /// And the state to pass to `finish` afterwards.
+    /// Also prints the state to pass to `finish`.
     Install {
         /// Name for the connection.
         #[arg(long, default_value = "github")]
@@ -117,8 +118,8 @@ pub enum Github {
     },
     /// Create the connection from an installation
     ///
-    /// With the installation ID and code GitHub sent back, and the state
-    /// `install` printed.
+    /// Takes the installation ID and code from GitHub, and the state from
+    /// `install`.
     Finish {
         installation_id: u64,
         code: String,
@@ -128,7 +129,7 @@ pub enum Github {
     Repos { name: String },
     /// Set the repositories the connection covers
     ///
-    /// Each as owner/name. With none, no sandbox is given the connection.
+    /// Each as owner/name. With none, no sandbox gets the connection.
     Cover {
         name: String,
         repositories: Vec<String>,
