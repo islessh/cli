@@ -74,7 +74,7 @@ impl Node {
         // The API leaves `node` out for keys that can read sandboxes but not use them.
         if sandbox["node"].is_null() {
             bail!(
-                "this key cannot run anything in the sandbox: it needs the sandboxes:use permission"
+                "this API key lacks the sandboxes:use permission"
             );
         }
         let field = |name: &str| {

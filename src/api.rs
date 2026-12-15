@@ -52,9 +52,9 @@ pub fn save_key(key: &str) -> anyhow::Result<()> {
 
 pub fn logout() -> anyhow::Result<()> {
     if credentials::remove(&account())? {
-        eprintln!("removed the saved key");
+        eprintln!("removed the saved API key");
     } else {
-        eprintln!("no saved key");
+        eprintln!("no saved API key");
     }
     Ok(())
 }

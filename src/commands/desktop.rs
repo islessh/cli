@@ -128,7 +128,7 @@ async fn screenshot(api: &Api, name: &str, file: Option<PathBuf>) -> anyhow::Res
     } else {
         tokio::fs::write(&file, &png)
             .await
-            .with_context(|| format!("write {}", file.display()))?;
+            .with_context(|| format!("could not write {}", file.display()))?;
         eprintln!("{} ({} bytes)", file.display(), png.len());
     }
     Ok(())
@@ -254,13 +254,13 @@ async fn record(api: &Api, name: &str, file: &PathBuf, length: Duration) -> anyh
     }
     tokio::fs::write(file, &out)
         .await
-        .with_context(|| format!("write {}", file.display()))?;
+        .with_context(|| format!("could not write {}", file.display()))?;
     let complete = frames
         .keys()
         .next_back()
         .is_none_or(|last| *last as usize == frames.len());
     println!(
-        "{width}x{height}, {} frames ({keys} key) in {} s, {} kB; streaming after {} ms, first frame after {} ms, longest wait for a frame {} ms{}",
+        "{width}x{height}, {} frames ({keys} key) in {} s, {} kB, streaming after {} ms, first frame after {} ms, longest wait for a frame {} ms{}",
         frames.len(),
         length.as_secs(),
         bytes / 1000,
@@ -270,7 +270,7 @@ async fn record(api: &Api, name: &str, file: &PathBuf, length: Duration) -> anyh
         if complete {
             ""
         } else {
-            "; some frames are missing"
+            ", some frames are missing"
         },
     );
     Ok(())

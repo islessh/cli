@@ -92,7 +92,7 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
             entries,
         } => {
             if entries.iter().filter(|entry| !entry.contains('=')).count() > 1 {
-                bail!("only one value can come from stdin; give the others as KEY=VALUE");
+                bail!("only one value can come from stdin: pass the others as KEY=VALUE");
             }
             for entry in entries {
                 let (name, value) = match entry.split_once('=') {

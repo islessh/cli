@@ -283,7 +283,7 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
             let connection = match sign_in["flow"].as_str() {
                 Some("token") => {
                     eprintln!(
-                        "Run `{}` where you are signed in, and paste the token it prints here, then end the input (Ctrl-D):",
+                        "run `{}` where you are signed in, paste the token it prints here, then end the input with Ctrl-D:",
                         sign_in["command"].as_str().unwrap_or_default()
                     );
                     api.call(
@@ -295,11 +295,11 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
                 }
                 _ => {
                     eprintln!(
-                        "Open {} and enter the code {}",
+                        "open {} and enter the code {}",
                         sign_in["url"].as_str().unwrap_or_default(),
                         sign_in["code"].as_str().unwrap_or_default()
                     );
-                    eprintln!("Waiting for you to sign in there...");
+                    eprintln!("waiting for the sign-in");
                     let interval = std::time::Duration::from_secs(
                         sign_in["interval"].as_u64().unwrap_or(5).clamp(1, 60),
                     );
@@ -372,7 +372,7 @@ async fn github(api: &Api, command: Github) -> anyhow::Result<()> {
                 .await?;
             println!("{}", install["url"].as_str().unwrap_or_default());
             eprintln!(
-                "Install it there, then run: isles connection github finish <installation id> <code> {}",
+                "install the App there, then run: isles connection github finish <installation id> <code> {}",
                 install["state"].as_str().unwrap_or_default()
             );
         }

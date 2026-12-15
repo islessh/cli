@@ -78,7 +78,7 @@ pub async fn show(api: &Api) -> anyhow::Result<()> {
     if !billing["runs_out_at"].is_null() {
         row(
             "runs out",
-            format!("{} at what is running now", text(&billing["runs_out_at"])),
+            format!("{} at the current rate", text(&billing["runs_out_at"])),
         );
     }
     let dollars = |micros: &Value| format!("${:.2}", micros.as_f64().unwrap_or_default() / 1e6);
@@ -126,14 +126,14 @@ pub async fn show(api: &Api) -> anyhow::Result<()> {
     if !billing["stop_at"].is_null() {
         row(
             "sandboxes stop",
-            format!("{} unless funds are added", text(&billing["stop_at"])),
+            format!("{} unless you add funds", text(&billing["stop_at"])),
         );
     }
     if !billing["delete_at"].is_null() {
         row(
             "deleted at",
             format!(
-                "{}: snapshots and stopped sandboxes, unless funds are added",
+                "{}: snapshots and stopped sandboxes, unless you add funds",
                 text(&billing["delete_at"])
             ),
         );
@@ -181,7 +181,7 @@ pub async fn ledger(api: &Api, limit: u32) -> anyhow::Result<()> {
                     / f64::from(1u32 << 30)
                     / 3600.0;
                 format!(
-                    "{:.2} unit-hours, {gib_hours:.2} GiB-hours of snapshots past the free ones, {} to {}",
+                    "{:.2} unit-hours, {gib_hours:.2} GiB-hours of snapshots above the free storage, {} to {}",
                     unit_seconds / 3600.0,
                     &from[..from.len().min(16)],
                     &to[..to.len().min(16)]

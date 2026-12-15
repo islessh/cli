@@ -41,7 +41,7 @@ pub async fn run(with_key: bool) -> anyhow::Result<()> {
     let granted = loop {
         tokio::time::sleep(interval).await;
         if Instant::now() >= expires {
-            bail!("the sign-in ran out; run `isles login` again");
+            bail!("the sign-in expired: run `isles login` again");
         }
         let asked = http.post(format!("{url}/v1/cli-logins/token")).json(&ask);
         let asked = asked
@@ -56,11 +56,11 @@ pub async fn run(with_key: bool) -> anyhow::Result<()> {
         match body["error"]["code"].as_str() {
             Some("authorization_pending" | "rate_limited") => {}
             Some("denied") => bail!("the sign-in was denied"),
-            Some("expired") => bail!("the sign-in ran out; run `isles login` again"),
+            Some("expired") => bail!("the sign-in expired: run `isles login` again"),
             _ => bail!("{}", refusal(status, &body)),
         }
     };
-    api::save_key(granted["key"].as_str().context("the reply has no key")?)?;
+    api::save_key(granted["key"].as_str().context("the API returned no key")?)?;
     eprintln!(
         "signed in to {}",
         granted["org"].as_str().unwrap_or_default()
@@ -69,12 +69,12 @@ pub async fn run(with_key: bool) -> anyhow::Result<()> {
 }
 
 async fn with_pasted_key() -> anyhow::Result<()> {
-    eprintln!("Paste an API key and press Enter:");
+    eprintln!("paste an API key and press Enter:");
     let mut line = String::new();
     std::io::stdin().lock().read_line(&mut line)?;
     let key = line.trim().to_string();
     if !key.starts_with("isl_") {
-        bail!("that does not look like an API key; they start with isl_");
+        bail!("not an API key: API keys start with isl_");
     }
     // Check the key works before saving it.
     Api::with_key(key.clone())?
