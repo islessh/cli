@@ -1,4 +1,5 @@
 mod api;
+mod command_tree;
 mod commands;
 mod credentials;
 mod login;
@@ -7,7 +8,7 @@ mod node;
 use std::path::PathBuf;
 
 use anyhow::{anyhow, bail};
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 
 use api::Api;
 use commands::{
@@ -263,6 +264,8 @@ enum Command {
         #[command(subcommand)]
         command: agent::Command,
     },
+    #[command(name = "__commands", hide = true)]
+    Tree,
 }
 
 #[tokio::main]
@@ -272,6 +275,10 @@ async fn main() {
     let outcome = match cli.command {
         Command::Login { key } => login::run(key).await.map(|()| 0),
         Command::Logout => api::logout().map(|()| 0),
+        Command::Tree => {
+            command_tree::print(Cli::command());
+            Ok(0)
+        }
         command => run(command).await,
     };
     // exit() rather than return: a thread blocked reading stdin would keep the process alive.
@@ -362,6 +369,7 @@ async fn run(command: Command) -> anyhow::Result<i32> {
     match command {
         Command::Login { .. }
         | Command::Logout
+        | Command::Tree
         | Command::Stop { .. }
         | Command::Sleep
         | Command::Whoami
