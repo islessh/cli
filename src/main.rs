@@ -74,7 +74,7 @@ enum Command {
     Sleep,
     /// Show this sandbox
     ///
-    /// Only inside a sandbox: its name, its org and what it exposes.
+    /// Only inside a sandbox: its name, its org and its public ports.
     Whoami,
     /// Start a stopped sandbox
     Start { name: String },
@@ -146,8 +146,9 @@ enum Command {
     },
     /// Print a port's HTTPS address
     ///
-    /// `isles url NAME PORT`. Inside a sandbox the name may be omitted, and so
-    /// may the port, which prints the sandbox's hostname.
+    /// `isles url NAME PORT` prints `https://NAME--PORT.isles.run/`. Inside a
+    /// sandbox the name may be omitted, and so may the port, which prints the
+    /// sandbox's hostname.
     Url {
         #[arg(value_name = "[NAME] PORT", num_args = 0..=2)]
         target: Vec<String>,

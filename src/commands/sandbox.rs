@@ -88,10 +88,10 @@ pub async fn whoami(api: &Api) -> anyhow::Result<()> {
     println!("org    {}", text(&sandbox, "org"));
     println!("host   {}", text(&sandbox, "host"));
     println!("state  {}", text(&sandbox, "state"));
-    for entry in sandbox["exposed"].as_array().into_iter().flatten() {
+    for entry in sandbox["ports"].as_array().into_iter().flatten() {
         let kind = text(entry, "kind");
         println!(
-            "exposed {} {kind} {}",
+            "port   {} {kind} {}",
             entry["port"],
             text(entry, if kind == "raw" { "address" } else { "url" })
         );
@@ -137,12 +137,12 @@ pub async fn egress(
     Ok(())
 }
 
-/// A port's address: the port goes into the first label of the sandbox's hostname.
+/// A port's address: `web.isles.run` has port 3000 at `web--3000.isles.run`.
 fn port_url(sandbox: &Value, port: u16) -> String {
     let host = text(sandbox, "host");
     match host.split_once('.') {
-        Some((label, domain)) => format!("https://{label}-{port}.{domain}/"),
-        None => format!("https://{host}-{port}/"),
+        Some((label, domain)) => format!("https://{label}--{port}.{domain}/"),
+        None => format!("https://{host}--{port}/"),
     }
 }
 
@@ -154,7 +154,7 @@ pub async fn url(api: &Api, path: &str, port: Option<u16>) -> anyhow::Result<()>
     };
     let is_public =
         |entry: &Value| entry["port"].as_u64() == Some(port.into()) && entry["kind"] == "https";
-    let public = sandbox["exposed"]
+    let public = sandbox["ports"]
         .as_array()
         .into_iter()
         .flatten()
@@ -180,7 +180,7 @@ pub async fn expose(
     raw: bool,
     close: bool,
 ) -> anyhow::Result<()> {
-    let path = format!("{path}/exposed/{port}");
+    let path = format!("{path}/ports/{port}");
     if close {
         api.call(Method::DELETE, &path, None).await?;
         return Ok(());
@@ -192,7 +192,7 @@ pub async fn expose(
             Some(json!({ "kind": if raw { "raw" } else { "https" } })),
         )
         .await?;
-    let entry = sandbox["exposed"]
+    let entry = sandbox["ports"]
         .as_array()
         .into_iter()
         .flatten()
