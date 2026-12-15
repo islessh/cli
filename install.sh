@@ -73,7 +73,7 @@ main() {
 
     case ":$PATH:" in
         *":$dir:"*) echo "isles installed to $dir/isles" ;;
-        *) echo "isles installed to $dir/isles (add $dir to your PATH)" ;;
+        *) echo "isles installed to $dir/isles. Add $dir to your PATH, then run: isles login" ;;
     esac
 }
 

@@ -67,3 +67,4 @@ if (-not $onPath) {
 $key.Close()
 
 Write-Output "isles installed to $(Join-Path $dir 'isles.exe')"
+if (-not $onPath) { Write-Output 'Open a new terminal, then run: isles login' }

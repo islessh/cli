@@ -10,10 +10,10 @@ macOS and Linux:
 curl -fsSL https://isles.sh/install.sh | sh
 ```
 
-Windows (PowerShell):
+Windows (Command Prompt or PowerShell):
 
 ```powershell
-irm https://isles.sh/install.ps1 | iex
+powershell -c "irm https://isles.sh/install.ps1 | iex"
 ```
 
 From source:
