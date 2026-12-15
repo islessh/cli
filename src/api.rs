@@ -18,6 +18,8 @@ pub struct Api {
     url: String,
     /// None when talking to the sandbox's own node.
     key: Option<String>,
+    /// Whether the key is the one `isles login` saved.
+    saved: bool,
 }
 
 pub fn in_sandbox() -> bool {
@@ -60,12 +62,17 @@ pub fn logout() -> anyhow::Result<()> {
 impl Api {
     /// Uses `ISLES_API_KEY`, falling back to the key saved by `isles login`.
     pub fn from_env() -> anyhow::Result<Self> {
-        let key = match std::env::var("ISLES_API_KEY") {
-            Ok(key) if !key.is_empty() => key,
-            _ => credentials::load(&account())
-                .ok_or_else(|| anyhow!("no API key: set ISLES_API_KEY or run `isles login`"))?,
-        };
-        Self::with_key(key)
+        if let Ok(key) = std::env::var("ISLES_API_KEY")
+            && !key.is_empty()
+        {
+            return Self::with_key(key);
+        }
+        let key = credentials::load(&account())
+            .ok_or_else(|| anyhow!("no API key: set ISLES_API_KEY or run `isles login`"))?;
+        Ok(Api {
+            saved: true,
+            ..Self::with_key(key)?
+        })
     }
 
     pub fn with_key(key: String) -> anyhow::Result<Self> {
@@ -73,6 +80,7 @@ impl Api {
             http: reqwest::Client::builder().build()?,
             url: api_url(),
             key: Some(key),
+            saved: false,
         })
     }
 
@@ -84,6 +92,7 @@ impl Api {
             http,
             url: SANDBOX_GATEWAY.into(),
             key: None,
+            saved: false,
         })
     }
 
@@ -110,6 +119,9 @@ impl Api {
         let parsed: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
         if !status.is_success() {
             match parsed["error"]["message"].as_str() {
+                Some(message) if self.saved && status == reqwest::StatusCode::UNAUTHORIZED => {
+                    bail!("{message}: run `isles login` again")
+                }
                 Some(message) => bail!("{message}"),
                 None => bail!("{status}: {text}"),
             }
