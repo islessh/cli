@@ -215,10 +215,8 @@ enum Command {
     Read { name: String, path: String },
     /// Open a shell over SSH
     ///
-    /// Or run what follows the name. Arguments are passed to ssh unchanged.
-    /// When the organization has none of your SSH keys, adds the first of
-    /// ~/.ssh/id_ed25519.pub, id_ecdsa.pub and id_rsa.pub, or creates a key
-    /// for isles if you have none, and says so.
+    /// Passes everything after the name to ssh unchanged. Adds your SSH key to
+    /// the organization when it has none of yours.
     Ssh {
         name: String,
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
