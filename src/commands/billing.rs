@@ -50,11 +50,6 @@ pub async fn auto_top_up(api: &Api, setting: &str) -> anyhow::Result<()> {
 pub async fn show(api: &Api) -> anyhow::Result<()> {
     let billing = api.call(Method::GET, "/v1/billing", None).await?;
     let row = |name: &str, value: String| println!("{name:<16}  {value}");
-    if !billing["billed"].as_bool().unwrap_or_default() {
-        println!("this org is not billed: nothing is charged and nothing below limits it");
-    } else if !billing["enforced"].as_bool().unwrap_or_default() {
-        println!("usage is charged, and nothing is refused or stopped for it yet");
-    }
     row("balance", format!("${}", text(&billing["balance"])));
     row(
         "paid in",
