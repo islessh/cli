@@ -27,6 +27,11 @@ fn entry(account: &str) -> Option<Entry> {
 
 /// `~/.config/isles/key`, or `%APPDATA%\isles\key` on Windows.
 fn key_file() -> anyhow::Result<PathBuf> {
+    Ok(config_dir()?.join("key"))
+}
+
+/// `~/.config/isles`, or `%APPDATA%\isles` on Windows.
+pub fn config_dir() -> anyhow::Result<PathBuf> {
     let var = |name| {
         std::env::var_os(name)
             .filter(|value| !value.is_empty())
@@ -36,7 +41,7 @@ fn key_file() -> anyhow::Result<PathBuf> {
         .or_else(|| var("APPDATA"))
         .or_else(|| var("HOME").map(|home| home.join(".config")))
         .context("cannot find a config directory: HOME is not set")?;
-    Ok(base.join("isles").join("key"))
+    Ok(base.join("isles"))
 }
 
 pub fn save(account: &str, key: &str) -> anyhow::Result<Place> {
@@ -77,7 +82,7 @@ pub fn remove(account: &str) -> anyhow::Result<bool> {
     Ok(in_file || in_keychain)
 }
 
-fn write_private(file: &Path, key: &str) -> std::io::Result<()> {
+pub fn write_private(file: &Path, key: &str) -> std::io::Result<()> {
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create(true).truncate(true);
     // Created 0600 so the key is never readable by others, even briefly.
