@@ -34,14 +34,14 @@ isles new web                      # create a sandbox named web
 isles exec web -- uname -a         # run a command in it
 isles expose web 8080              # print a public HTTPS address for port 8080
 isles ssh web                      # needs a key added with `isles ssh-key add`
-isles rm web
+isles remove web
 ```
 
 `isles --help` lists every command, and `isles <command> --help` its options.
 
 ## Documentation
 
-https://isles.sh/docs
+https://docs.isles.sh
 
 ## License
 
