@@ -28,7 +28,7 @@ pub enum Command {
         /// --header and --var.
         #[arg(long, default_value = "custom")]
         preset: String,
-        /// A host the key may be sent to, in place of the preset's. Repeatable.
+        /// A host to send the key to, instead of the preset's. Repeatable.
         #[arg(long = "host", value_name = "HOST")]
         hosts: Vec<String>,
         /// The request header that carries the key.
@@ -52,14 +52,13 @@ pub enum Command {
     },
     /// Create a connection by signing in to a subscription
     ///
-    /// `isles connection sign-in chatgpt` prints a page to open and a code to
-    /// enter there, then waits. `isles connection sign-in claude` reads
-    /// the token printed by `claude setup-token` from stdin. Signing in again under
-    /// the same name renews that connection's tokens.
+    /// `chatgpt` prints a page to open and a code to enter there. `claude`
+    /// reads the token from `claude setup-token` on stdin.
     SignIn {
         /// `claude` or `chatgpt`.
         provider: String,
-        /// Name for the connection. Defaults to the provider.
+        /// Name for the connection. Defaults to the provider. Signing in again
+        /// under an existing name renews its tokens.
         #[arg(long)]
         name: Option<String>,
     },
@@ -71,13 +70,13 @@ pub enum Command {
         #[command(subcommand)]
         command: Github,
     },
-    /// Replace a connection's key with one read from stdin.
+    /// Replace a connection's key with one read from stdin
     Rotate { name: String },
     /// Block every request through a connection
     ///
-    /// The connection stays until removed. `unblock` lets requests through again.
+    /// Keeps the connection. `unblock` lets requests through again.
     Block { name: String },
-    /// Let requests through a blocked connection again.
+    /// Let requests through a blocked connection again
     Unblock { name: String },
     /// Add a connection to an environment
     ///
@@ -99,7 +98,7 @@ pub enum Command {
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
-    /// Remove connections and their keys.
+    /// Remove connections and their keys
     Rm {
         #[arg(required = true)]
         names: Vec<String>,

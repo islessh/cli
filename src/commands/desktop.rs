@@ -36,14 +36,14 @@ pub enum Command {
         name: String,
         x: u16,
         y: u16,
-        /// left, middle or right.
+        /// `left`, `middle` or `right`.
         #[arg(long, default_value = "left")]
         button: String,
         /// Click twice.
         #[arg(long)]
         double: bool,
     },
-    /// Type text into whatever has keyboard focus.
+    /// Type text into the focused window
     Type { name: String, text: String },
     /// Press a key or a combination
     ///
@@ -55,7 +55,7 @@ pub enum Command {
     Clipboard { name: String, text: Option<String> },
     /// Scroll the wheel by notches
     ///
-    /// Negative is up.
+    /// Negative numbers scroll up.
     Scroll { name: String, notches: i16 },
     /// Record the desktop stream to an IVF file
     ///

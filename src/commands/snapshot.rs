@@ -10,7 +10,7 @@ pub enum Command {
     /// Saves its disk, and its memory if it is running. Inside a sandbox,
     /// omit the name to save that sandbox.
     New { name: Option<String> },
-    /// List snapshots.
+    /// List snapshots
     Ls,
     /// Remove a snapshot
     ///

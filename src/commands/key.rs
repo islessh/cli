@@ -34,7 +34,7 @@ pub enum Command {
     },
     /// List API keys
     ///
-    /// Shows what each key may do.
+    /// Shows each key's permissions.
     Ls,
     /// Revoke an API key
     ///

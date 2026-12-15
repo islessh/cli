@@ -8,7 +8,7 @@ use crate::api::Api;
 pub enum Command {
     /// List agents
     ///
-    /// Shows the connection each runs on, and the kinds it can run on.
+    /// Shows each agent's connection and the connection kinds it supports.
     Ls,
     /// Run an agent on a connection
     ///
