@@ -21,8 +21,7 @@ const AUTH: u8 = 48;
 pub struct Node {
     url: String,
     token: String,
-    /// The sandbox's hostname, `<label>.<domain>`.
-    sandbox_host: String,
+    viewer: String,
 }
 
 fn extra_ca() -> anyhow::Result<Option<Vec<u8>>> {
@@ -82,11 +81,14 @@ impl Node {
             let value = sandbox["node"][name].as_str().map(String::from);
             value.ok_or_else(|| anyhow!("the API returned no node {name}"))
         };
-        let sandbox_host = sandbox["host"].as_str().unwrap_or_default().to_string();
+        let viewer = sandbox["desktop_url"]
+            .as_str()
+            .ok_or_else(|| anyhow!("the API returned no desktop_url"))?
+            .to_string();
         Ok(Node {
             url: field("url")?,
             token: field("token")?,
-            sandbox_host,
+            viewer,
         })
     }
 
@@ -113,13 +115,8 @@ impl Node {
         Ok(builder.build()?)
     }
 
-    /// The browser viewer. It lives at the sandbox's own `--ctl` hostname,
-    /// not the node's, which is shared between sandboxes.
-    pub fn viewer_url(&self) -> String {
-        match self.sandbox_host.split_once('.') {
-            Some((label, domain)) => format!("https://{label}--ctl.{domain}/desktop"),
-            None => format!("{}/desktop", self.url),
-        }
+    pub fn viewer_url(&self) -> &str {
+        &self.viewer
     }
 
     pub fn desktop_url(&self, endpoint: &str) -> String {
