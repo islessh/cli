@@ -271,9 +271,9 @@ pub async fn connect(api: &Api, name: &str, no_wake: bool) -> anyhow::Result<Soc
 }
 
 pub async fn run(api: &Api, name: &str, start: Start, options: Options) -> anyhow::Result<i32> {
-    let (attached, follow) = match &start {
-        Start::Attach { follow, .. } => (true, *follow),
-        Start::Spawn { .. } => (false, true),
+    let (attached, follow, tail) = match &start {
+        Start::Attach { follow, tail, .. } => (true, *follow, *tail),
+        Start::Spawn { .. } => (false, true, None),
     };
     let mut session = Session {
         process: None,
@@ -317,7 +317,7 @@ pub async fn run(api: &Api, name: &str, start: Start, options: Options) -> anyho
         let resume = Start::Attach {
             process,
             from_seq: session.last_seq.map_or(0, |seq| seq + 1),
-            tail: None,
+            tail: tail.filter(|_| session.last_seq.is_none()),
             follow: session.follow,
         };
         socket
