@@ -88,8 +88,8 @@ pub async fn list(api: &Api, name: &str, all: bool) -> anyhow::Result<()> {
             .collect();
         println!(
             "{:<5}  {:<7}  {:<user$}  {:<10}  {:<8}  {}",
-            process["process"],
-            process["pid"],
+            process["process"].to_string(),
+            process["pid"].to_string(),
             process["user"].as_str().unwrap_or_default(),
             state(process),
             ago(process["started_at"].as_i64().unwrap_or_default()),

@@ -27,7 +27,7 @@ pub async fn list(api: &Api, path: &str) -> anyhow::Result<()> {
     for entry in open(&sandbox) {
         println!(
             "{:<5}  {:<5}  {}",
-            entry["port"],
+            entry["port"].to_string(),
             entry["kind"].as_str().unwrap_or_default(),
             address(entry)
         );
