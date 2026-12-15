@@ -3,6 +3,7 @@ mod commands;
 mod credentials;
 mod login;
 mod node;
+mod shell;
 
 use std::path::PathBuf;
 
@@ -429,6 +430,13 @@ async fn run(command: Command) -> anyhow::Result<i32> {
             detach,
             argv,
         } => {
+            if let Some(cwd) = &cwd {
+                shell::check_cwd(cwd)?;
+            }
+            for arg in &argv {
+                shell::check_path("argument", arg)?;
+            }
+            shell::warn_split(&argv);
             let start = exec::Start::Spawn {
                 argv,
                 env,
@@ -454,8 +462,14 @@ async fn run(command: Command) -> anyhow::Result<i32> {
             path,
             file,
             mode,
-        } => files::write(&api, &name, &path, file, mode).await?,
-        Command::Read { name, path } => files::read(&api, &name, &path).await?,
+        } => {
+            shell::check_path("path", &path)?;
+            files::write(&api, &name, &path, file, mode).await?
+        }
+        Command::Read { name, path } => {
+            shell::check_path("path", &path)?;
+            files::read(&api, &name, &path).await?
+        }
         Command::Ssh { name, args } => return ssh::connect(&api, &name, args).await,
         Command::SshKey { command } => ssh::keys(&api, command).await?,
         Command::Key { command } => key::run(&api, command).await?,
