@@ -23,6 +23,9 @@ async fn ask(api: &Api, name: &str, request: Value) -> anyhow::Result<Value> {
         };
         let event: Value = serde_json::from_str(&text)?;
         match event["ev"].as_str() {
+            Some("error") if event["code"] == "stdin_closed" => {
+                bail!("{}", exec::takes_no_input(&request["process"]))
+            }
             Some("error") => bail!(
                 "{}",
                 event["message"].as_str().unwrap_or("the request failed")

@@ -186,7 +186,7 @@ enum Command {
         /// Run as this user, such as `root`, instead of the sandbox's default user.
         #[arg(short = 'u', long)]
         user: Option<String>,
-        /// Pass this terminal's stdin to the command.
+        /// Pass this terminal's stdin to the command. With -d, keep stdin open for send.
         #[arg(short = 'i', long)]
         stdin: bool,
         /// Run in the background and print the process ID.
@@ -508,12 +508,11 @@ async fn run(command: Command) -> anyhow::Result<i32> {
                 shell::check_path("argument", arg)?;
             }
             shell::warn_split(&argv);
-            // A background process keeps a stdin pipe, so input can be sent later.
             let start = exec::Start::Spawn {
                 argv,
                 env,
                 cwd: cwd.unwrap_or_default(),
-                stdin: stdin || detach,
+                stdin,
                 user: user.unwrap_or_default(),
             };
             let options = exec::Options {

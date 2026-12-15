@@ -122,6 +122,12 @@ async fn terminate() {
     std::future::pending().await
 }
 
+/// Input sent to a process whose stdin is closed: started without `-i`,
+/// closed with `send --eof`, or exited.
+pub fn takes_no_input(process: &Value) -> String {
+    format!("process {process} takes no input: start it again with exec -d -i to send it input")
+}
+
 fn signal_message(signal: i32) -> Message {
     Message::text(json!({ "op": "signal", "id": STREAM, "signal": signal }).to_string())
 }
@@ -200,6 +206,9 @@ impl Session {
                             }
                             Some("end") => return Ok(Ended::Detached),
                             Some("done") if event["id"] == CHECK => return Ok(Ended::Detached),
+                            Some("stdin_refused") if self.attached && event["code"] == "stdin_closed" => {
+                                bail!("{}", takes_no_input(&json!(self.process)))
+                            }
                             Some("stdin_refused") if self.attached => bail!("{message}"),
                             Some("stdin_refused") => {
                                 eprintln!("warning: {message}");
