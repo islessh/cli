@@ -115,15 +115,48 @@ pub async fn whoami(api: &Api) -> anyhow::Result<()> {
     println!("organization  {}", text(&sandbox, "org"));
     println!("host          {}", text(&sandbox, "host"));
     println!("state         {}", text(&sandbox, "state"));
+    println!(
+        "size          {} ({} vCPUs, {} GiB)",
+        sandbox["size"],
+        sandbox["vcpus"],
+        sandbox["memory_mib"].as_u64().unwrap_or_default() / 1024
+    );
+    println!(
+        "idle timeout  {}",
+        idle_timeout(sandbox["idle_timeout"].as_u64().unwrap_or_default())
+    );
+    let egress = &sandbox["egress"];
+    let allowed: Vec<&str> = ["domains", "cidrs"]
+        .iter()
+        .flat_map(|field| egress[*field].as_array().into_iter().flatten())
+        .filter_map(Value::as_str)
+        .collect();
+    let egress = format!("{} {}", text(egress, "mode"), allowed.join(", "));
+    println!("egress        {}", egress.trim_end());
+    let outdated = if sandbox["environment_outdated"] == true {
+        " (changed: restart to apply)"
+    } else {
+        ""
+    };
+    println!("environment   {}{outdated}", text(&sandbox, "environment"));
     for entry in sandbox["ports"].as_array().into_iter().flatten() {
         let kind = text(entry, "kind");
         println!(
-            "port   {} {kind} {}",
+            "port          {} {kind} {}",
             entry["port"],
             text(entry, if kind == "raw" { "address" } else { "url" })
         );
     }
     Ok(())
+}
+
+fn idle_timeout(seconds: u64) -> String {
+    match seconds {
+        0 => "never".into(),
+        s if s % 3600 == 0 => format!("{}h", s / 3600),
+        s if s % 60 == 0 => format!("{}m", s / 60),
+        s => format!("{s}s"),
+    }
 }
 
 pub async fn start(api: &Api, name: &str) -> anyhow::Result<()> {
