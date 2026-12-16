@@ -8,13 +8,19 @@ const GIB: f64 = (1u64 << 30) as f64;
 pub async fn show(api: &Api) -> anyhow::Result<()> {
     let usage = api.call(Method::GET, "/v1/usage", None).await?;
     let number = |of: &str, name: &str| usage[of][name].as_u64().unwrap_or_default();
+    // A key limited to some sandboxes or environments is not told the limits.
+    let limit = |of: &str| {
+        usage[of]["limit"]
+            .as_u64()
+            .map_or("-".into(), |limit| limit.to_string())
+    };
     let gib = |bytes: u64| format!("{:.1} GiB", bytes as f64 / GIB);
     println!("{:<16}  {:>10}  {:>10}", "", "USED", "LIMIT");
     println!(
         "{:<16}  {:>10}  {:>10}",
         "sandboxes",
         number("sandboxes", "count"),
-        number("sandboxes", "limit")
+        limit("sandboxes")
     );
     // Present only for orgs on a tier with a unit limit.
     if let Some(limit) = usage["sandboxes"]["units_limit"].as_u64() {
@@ -29,13 +35,15 @@ pub async fn show(api: &Api) -> anyhow::Result<()> {
         "{:<16}  {:>10}  {:>10}",
         "snapshots",
         number("snapshots", "count"),
-        number("snapshots", "limit")
+        limit("snapshots")
     );
     println!(
         "{:<16}  {:>10}  {:>10}",
         "snapshot storage",
         gib(number("snapshots", "stored_bytes")),
-        gib(number("snapshots", "stored_bytes_limit"))
+        usage["snapshots"]["stored_bytes_limit"]
+            .as_u64()
+            .map_or("-".into(), gib)
     );
     Ok(())
 }
@@ -54,7 +62,7 @@ pub async fn by_day(api: &Api, days: u32) -> anyhow::Result<()> {
     let cost = |micros: &Value| format!("${:.2}", micros.as_f64().unwrap_or_default() / 1e6);
     println!(
         "{:<12}  {:>10}  {:>14}  {:>9}",
-        "DAY", "UNIT-HOURS", "SNAPSHOTS", "COST"
+        "DAY", "UNIT-HOURS", "STORAGE", "COST"
     );
     for day in usage["days"].as_array().into_iter().flatten() {
         let stored = day["snapshot_bytes"].as_f64().unwrap_or_default() / GIB;

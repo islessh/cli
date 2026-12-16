@@ -150,7 +150,7 @@ pub async fn show(api: &Api) -> anyhow::Result<()> {
         ),
     );
     row(
-        "snapshots",
+        "storage",
         format!(
             "${} a GiB a month, the first {free:.0} GiB free",
             text(&prices["snapshot_gib_month"])

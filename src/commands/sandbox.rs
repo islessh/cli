@@ -24,6 +24,7 @@ pub async fn new(
         }
         None => api.call(Method::POST, "/v1/sandboxes", Some(body)).await?,
     };
+    started(api, &sandbox).await?;
     println!("{}", text(&sandbox, "name"));
     Ok(())
 }
@@ -52,7 +53,11 @@ pub async fn list(api: &Api) -> anyhow::Result<()> {
         println!(
             "{:<width$}  {:<8}  {}",
             text(sandbox, "name"),
-            text(sandbox, "state"),
+            if sandbox["archived"] == true {
+                "archived"
+            } else {
+                text(sandbox, "state")
+            },
             text(sandbox, "host")
         );
     }
@@ -160,8 +165,29 @@ fn idle_timeout(seconds: u64) -> String {
 }
 
 pub async fn start(api: &Api, name: &str) -> anyhow::Result<()> {
-    api.call(Method::POST, &format!("/v1/sandboxes/{name}/start"), None)
+    let sandbox = api
+        .call(Method::POST, &format!("/v1/sandboxes/{name}/start"), None)
         .await?;
+    started(api, &sandbox).await
+}
+
+/// Wait for an archived sandbox that takes longer to start than one request may.
+async fn started(api: &Api, sandbox: &Value) -> anyhow::Result<()> {
+    let name = text(sandbox, "name");
+    let mut state = text(sandbox, "state").to_string();
+    if state != "starting" {
+        return Ok(());
+    }
+    while state == "starting" {
+        tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        let now = api
+            .call(Method::GET, &format!("/v1/sandboxes/{name}"), None)
+            .await?;
+        state = text(&now, "state").to_string();
+    }
+    if state == "stopped" {
+        bail!("sandbox {name} did not start: try again");
+    }
     Ok(())
 }
 
