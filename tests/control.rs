@@ -19,6 +19,7 @@ fn run(args: &[&str], calls: Vec<(&'static str, Option<Value>, Value)>) -> Strin
         for (route, body, reply) in calls {
             let mut client = loop {
                 if let Ok((s, _)) = socket.accept() {
+                    s.set_nonblocking(false).unwrap();
                     break BufReader::new(s);
                 }
                 assert!(Instant::now() < deadline, "missing {route}");
