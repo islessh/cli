@@ -58,7 +58,10 @@ pub async fn list(api: &Api) -> anyhow::Result<()> {
             } else {
                 text(sandbox, "state")
             },
-            text(sandbox, "host")
+            match sandbox["delete_at"].as_str() {
+                Some(at) => format!("{}  deleted on {}", text(sandbox, "host"), &at[..10]),
+                None => text(sandbox, "host").to_string(),
+            }
         );
     }
     Ok(())
