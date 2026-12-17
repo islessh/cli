@@ -267,19 +267,9 @@ impl Session {
     }
 }
 
-/// A connection for processes to the sandbox's node, which wakes the sandbox
-/// if it is asleep. With `no_wake`, an asleep sandbox is an error here.
 pub async fn connect(api: &Api, name: &str, no_wake: bool) -> anyhow::Result<Socket> {
     let sandbox = api.sandbox(name).await?;
-    match sandbox["state"].as_str() {
-        Some("asleep") if no_wake => {
-            bail!("sandbox {name} is asleep: leave out --no-wake to wake it")
-        }
-        Some("running" | "asleep") => {}
-        Some("stopped") => bail!("sandbox {name} is stopped: start it with `isles start {name}`"),
-        Some(state) => bail!("{name} is {state}; it must be running"),
-        None => {}
-    }
+    super::sandbox::active(&sandbox, no_wake)?;
     Node::from_sandbox(&sandbox)?.exec_socket().await
 }
 

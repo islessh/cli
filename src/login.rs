@@ -13,8 +13,8 @@ pub async fn run(with_key: bool) -> anyhow::Result<()> {
     if with_key || !std::io::stdin().is_terminal() {
         return with_pasted_key().await;
     }
-    let http = reqwest::Client::new();
-    let url = api::api_url();
+    let http = api::client().build()?;
+    let url = api::api_url()?;
     let started = http
         .post(format!("{url}/v1/cli-logins"))
         .json(&json!({ "name": machine_name() }))
@@ -78,7 +78,7 @@ async fn with_pasted_key() -> anyhow::Result<()> {
     }
     // Check the key works before saving it.
     Api::with_key(key.clone())?
-        .call(Method::GET, "/v1/sandboxes", None)
+        .call(Method::GET, "/v1/whoami", None)
         .await?;
     api::save_key(&key)
 }

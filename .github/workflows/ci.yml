@@ -19,4 +19,7 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
       - run: cargo fmt --check
       - run: cargo clippy --locked -- -D warnings
+      - run: cargo test --locked
       - run: cargo build --locked
+      - if: runner.os == 'Linux'
+        run: target/debug/isles __commands | diff -u commands.json -

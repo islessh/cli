@@ -1,0 +1,3538 @@
+{
+  "about": "Run and manage sandboxes",
+  "after_long_help": null,
+  "aliases": [],
+  "args": [],
+  "long_about": null,
+  "name": "isles",
+  "path": "isles",
+  "subcommand_required": true,
+  "subcommands": [
+    {
+      "about": "Sign in",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Read an API key from stdin",
+          "id": "key",
+          "last": false,
+          "long": "key",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        }
+      ],
+      "long_about": "Sign in\n\nOpens the browser. Without a terminal, reads an API key from stdin.",
+      "name": "login",
+      "path": "isles login",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles login [OPTIONS]"
+    },
+    {
+      "about": "Remove the saved API key",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": null,
+      "name": "logout",
+      "path": "isles logout",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles logout"
+    },
+    {
+      "about": "Create a sandbox",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Return the existing sandbox if it already exists",
+          "id": "ensure",
+          "last": false,
+          "long": "ensure",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Start from a snapshot instead of the base image",
+          "id": "from",
+          "last": false,
+          "long": "from",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "SNAPSHOT"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Put it to sleep after this many idle seconds. It wakes on next use",
+          "id": "idle",
+          "last": false,
+          "long": "idle",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "SECONDS"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Size in units of 2 vCPUs and 4 GiB: 1 or 2",
+          "id": "size",
+          "last": false,
+          "long": "size",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "UNITS"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Create the sandbox in this environment. Its variables and secrets override the default environment's",
+          "id": "environment",
+          "last": false,
+          "long": "environment",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        }
+      ],
+      "long_about": "Create a sandbox\n\nA name must be available unless --ensure is given.",
+      "name": "new",
+      "path": "isles new",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles new [OPTIONS] [NAME]"
+    },
+    {
+      "about": "Set the idle time before sleep",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "seconds",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "SECONDS"
+          ]
+        }
+      ],
+      "long_about": "Set the idle time before sleep\n\nIdle seconds before the sandbox sleeps. 0 means never.",
+      "name": "idle",
+      "path": "isles idle",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles idle <NAME> <SECONDS>"
+    },
+    {
+      "about": "List sandboxes",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": null,
+      "name": "ls",
+      "path": "isles ls",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles ls"
+    },
+    {
+      "about": "Remove sandboxes",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "names",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": true,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAMES"
+          ]
+        }
+      ],
+      "long_about": null,
+      "name": "rm",
+      "path": "isles rm",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles rm <NAMES>..."
+    },
+    {
+      "about": "Stop a sandbox",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        }
+      ],
+      "long_about": "Stop a sandbox\n\nEnds running processes and keeps files. Omit the name inside the sandbox.",
+      "name": "stop",
+      "path": "isles stop",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles stop [NAME]"
+    },
+    {
+      "about": "Put a sandbox to sleep",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        }
+      ],
+      "long_about": "Put a sandbox to sleep\n\nIt wakes on next use. Inside a sandbox, NAME is optional.",
+      "name": "sleep",
+      "path": "isles sleep",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles sleep [NAME]"
+    },
+    {
+      "about": "Show the organization and API key in use",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": "Show the organization and API key in use\n\nInside a sandbox, shows the sandbox instead.",
+      "name": "whoami",
+      "path": "isles whoami",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles whoami"
+    },
+    {
+      "about": "Boot a stopped sandbox or wake a sleeping one",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        }
+      ],
+      "long_about": null,
+      "name": "start",
+      "path": "isles start",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles start <NAME>"
+    },
+    {
+      "about": "Copy a running or sleeping sandbox",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Names for the copies. Without names, Isles generates them",
+          "id": "names",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": true,
+          "positional": true,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAMES"
+          ]
+        },
+        {
+          "defaults": [
+            "1"
+          ],
+          "env": null,
+          "help": "How many copies to make when no names are given",
+          "id": "count",
+          "last": false,
+          "long": "count",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "n",
+          "takes_value": true,
+          "value_names": [
+            "COUNT"
+          ]
+        }
+      ],
+      "long_about": "Copy a running or sleeping sandbox\n\nCopies its memory too. The original keeps running.",
+      "name": "fork",
+      "path": "isles fork",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles fork [OPTIONS] <NAME> [NAMES]..."
+    },
+    {
+      "about": "Drive a sandbox's desktop",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": null,
+      "name": "desktop",
+      "path": "isles desktop",
+      "subcommand_required": true,
+      "subcommands": [
+        {
+          "about": "Save the screen as a PNG",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Where to write it, or `-` for stdout. Defaults to `<name>.png`",
+              "id": "file",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "FILE"
+              ]
+            }
+          ],
+          "long_about": "Save the screen as a PNG\n\nStarts the desktop if it is not running.",
+          "name": "screenshot",
+          "path": "isles desktop screenshot",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles desktop screenshot <NAME> [FILE]"
+        },
+        {
+          "about": "Print a link that shows the desktop in a browser",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Start with the statistics overlay showing",
+              "id": "debug",
+              "last": false,
+              "long": "debug",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": false,
+              "value_names": []
+            }
+          ],
+          "long_about": "Print a link that shows the desktop in a browser\n\nThe page takes pointer, keyboard and clipboard input. Anyone with the link controls the sandbox until the link expires, in an hour.",
+          "name": "open",
+          "path": "isles desktop open",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles desktop open [OPTIONS] <NAME>"
+        },
+        {
+          "about": "Click at a position",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "x",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "X"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "y",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "Y"
+              ]
+            },
+            {
+              "defaults": [
+                "left"
+              ],
+              "env": null,
+              "help": "`left`, `middle` or `right`",
+              "id": "button",
+              "last": false,
+              "long": "button",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "BUTTON"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Click twice",
+              "id": "double",
+              "last": false,
+              "long": "double",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": false,
+              "value_names": []
+            }
+          ],
+          "long_about": "Click at a position\n\nX and Y are desktop pixels from the top left.",
+          "name": "click",
+          "path": "isles desktop click",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles desktop click [OPTIONS] <NAME> <X> <Y>"
+        },
+        {
+          "about": "Type text into the focused window",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "text",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "TEXT"
+              ]
+            }
+          ],
+          "long_about": null,
+          "name": "type",
+          "path": "isles desktop type",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles desktop type <NAME> <TEXT>"
+        },
+        {
+          "about": "Press a key or a combination",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "keys",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "KEYS"
+              ]
+            }
+          ],
+          "long_about": "Press a key or a combination\n\n`enter` or `ctrl+shift+t`.",
+          "name": "key",
+          "path": "isles desktop key",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles desktop key <NAME> <KEYS>"
+        },
+        {
+          "about": "Print the text on the sandbox's clipboard",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "text",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "TEXT"
+              ]
+            }
+          ],
+          "long_about": "Print the text on the sandbox's clipboard\n\nWith TEXT, replace it instead.",
+          "name": "clipboard",
+          "path": "isles desktop clipboard",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles desktop clipboard <NAME> [TEXT]"
+        },
+        {
+          "about": "Scroll the wheel by notches",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "notches",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NOTCHES"
+              ]
+            }
+          ],
+          "long_about": "Scroll the wheel by notches\n\nNegative numbers scroll up.",
+          "name": "scroll",
+          "path": "isles desktop scroll",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles desktop scroll <NAME> <NOTCHES>"
+        },
+        {
+          "about": "Record the desktop stream to an IVF file",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "file",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "FILE"
+              ]
+            },
+            {
+              "defaults": [
+                "5"
+              ],
+              "env": null,
+              "help": "How long to record",
+              "id": "seconds",
+              "last": false,
+              "long": "seconds",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "SECONDS"
+              ]
+            }
+          ],
+          "long_about": "Record the desktop stream to an IVF file\n\nThe stream is AV1, as a viewer receives it.",
+          "name": "record",
+          "path": "isles desktop record",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles desktop record [OPTIONS] <NAME> <FILE>"
+        }
+      ],
+      "usage": "isles desktop <COMMAND>"
+    },
+    {
+      "about": "Manage snapshots",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": "Manage snapshots\n\nInside a sandbox, `isles snapshot` with no subcommand saves that sandbox.",
+      "name": "snapshot",
+      "path": "isles snapshot",
+      "subcommand_required": false,
+      "subcommands": [
+        {
+          "about": "Save a sandbox as it is now",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": "Save a sandbox as it is now\n\nSaves its disk, and its memory if it is running. Inside a sandbox, omit the name to save that sandbox.",
+          "name": "new",
+          "path": "isles snapshot new",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles snapshot new [NAME]"
+        },
+        {
+          "about": "List snapshots",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [],
+          "long_about": null,
+          "name": "ls",
+          "path": "isles snapshot ls",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles snapshot ls"
+        },
+        {
+          "about": "Remove a snapshot",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "id",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "ID"
+              ]
+            }
+          ],
+          "long_about": "Remove a snapshot\n\nSandboxes created from it are unaffected.",
+          "name": "rm",
+          "path": "isles snapshot rm",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles snapshot rm <ID>"
+        }
+      ],
+      "usage": "isles snapshot [COMMAND]"
+    },
+    {
+      "about": "Show usage against limits",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Show running time by day and by sandbox for the last N days, up to today (UTC). N defaults to 30",
+          "id": "days",
+          "last": false,
+          "long": "days",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "N"
+          ]
+        }
+      ],
+      "long_about": null,
+      "name": "usage",
+      "path": "isles usage",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles usage [OPTIONS]"
+    },
+    {
+      "about": "Show balance, spend and prices",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Show the newest N ledger entries. N defaults to 20",
+          "id": "ledger",
+          "last": false,
+          "long": "ledger",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "N"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Cap spend per calendar month (UTC), in dollars, or `off`",
+          "id": "cap",
+          "last": false,
+          "long": "cap",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "DOLLARS"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "With --cap: cap this sandbox's running cost instead of the organization's spend",
+          "id": "sandbox",
+          "last": false,
+          "long": "sandbox",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Charge the card on file ADD dollars when the balance falls below BELOW, or `off`",
+          "id": "auto_top_up",
+          "last": false,
+          "long": "auto-top-up",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "BELOW:ADD"
+          ]
+        }
+      ],
+      "long_about": null,
+      "name": "billing",
+      "path": "isles billing",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles billing [OPTIONS]"
+    },
+    {
+      "about": "Set outbound network access",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "`open`, `deny` or `allow`",
+          "id": "mode",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "MODE"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "With allow: an address range that stays reachable. Repeatable",
+          "id": "cidrs",
+          "last": false,
+          "long": "cidr",
+          "long_help": null,
+          "multiple": true,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "CIDRS"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "With allow: a domain that stays reachable, with its subdomains. Repeatable",
+          "id": "domains",
+          "last": false,
+          "long": "domain",
+          "long_help": null,
+          "multiple": true,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "DOMAINS"
+          ]
+        }
+      ],
+      "long_about": null,
+      "name": "egress",
+      "path": "isles egress",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles egress [OPTIONS] <NAME> <MODE>"
+    },
+    {
+      "about": "Print a port's HTTPS address",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "target",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": true,
+          "positional": true,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "[NAME] PORT"
+          ]
+        }
+      ],
+      "long_about": "Print a port's HTTPS address\n\nUntil `isles expose` opens the port, the address carries the sandbox's token. Inside a sandbox, NAME and PORT are optional.",
+      "name": "url",
+      "path": "isles url",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles url [[NAME] PORT]..."
+    },
+    {
+      "about": "Open a port to the public",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "target",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": true,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "[NAME] PORT"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "For services that are not HTTP: a database, a game server, a VPN",
+          "id": "raw",
+          "last": false,
+          "long": "raw",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Close the port",
+          "id": "close",
+          "last": false,
+          "long": "close",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        }
+      ],
+      "long_about": "Open a port to the public\n\nHTTPS by default, raw TCP and UDP with --raw. Inside a sandbox, NAME is optional.",
+      "name": "expose",
+      "path": "isles expose",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles expose [OPTIONS] <[NAME] PORT>..."
+    },
+    {
+      "about": "List open ports",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        }
+      ],
+      "long_about": "List open ports\n\nInside a sandbox, NAME is optional.",
+      "name": "ports",
+      "path": "isles ports",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles ports [NAME]"
+    },
+    {
+      "about": "Run a command",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Set an environment variable. Repeatable",
+          "id": "env",
+          "last": false,
+          "long": "env",
+          "long_help": null,
+          "multiple": true,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "e",
+          "takes_value": true,
+          "value_names": [
+            "KEY=VALUE"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Working directory (`~` is the user's home)",
+          "id": "cwd",
+          "last": false,
+          "long": "cwd",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "CWD"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Run as this user, such as `root`, instead of the sandbox's default user",
+          "id": "user",
+          "last": false,
+          "long": "user",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "u",
+          "takes_value": true,
+          "value_names": [
+            "USER"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Pass this terminal's stdin to the command. With -d, keep stdin open for `isles send`",
+          "id": "stdin",
+          "last": false,
+          "long": "stdin",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "i",
+          "takes_value": false,
+          "value_names": []
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Run in the background and print the process ID",
+          "id": "detach",
+          "last": false,
+          "long": "detach",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "d",
+          "takes_value": false,
+          "value_names": []
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Fail if the sandbox is sleeping",
+          "id": "no_wake",
+          "last": false,
+          "long": "no-wake",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "argv",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": true,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "COMMAND"
+          ]
+        }
+      ],
+      "long_about": "Run a command\n\nWakes the sandbox if it is sleeping.",
+      "name": "exec",
+      "path": "isles exec",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles exec [OPTIONS] <NAME> <COMMAND>..."
+    },
+    {
+      "about": "Follow a background process",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "process",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "PROCESS"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Send this terminal's input. End of input detaches and leaves stdin open",
+          "id": "stdin",
+          "last": false,
+          "long": "stdin",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "i",
+          "takes_value": false,
+          "value_names": []
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Start at the last N lines",
+          "id": "tail",
+          "last": false,
+          "long": "tail",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "N"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Print the buffered output and exit",
+          "id": "no_follow",
+          "last": false,
+          "long": "no-follow",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Send Ctrl+C to the process",
+          "id": "forward_signals",
+          "last": false,
+          "long": "forward-signals",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Fail if the sandbox is sleeping",
+          "id": "no_wake",
+          "last": false,
+          "long": "no-wake",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        }
+      ],
+      "long_about": "Follow a background process\n\nCtrl+C detaches, and the process keeps running. Wakes the sandbox if it is sleeping.",
+      "name": "attach",
+      "path": "isles attach",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles attach [OPTIONS] <NAME> <PROCESS>"
+    },
+    {
+      "about": "List processes started with exec",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Include exited processes",
+          "id": "all",
+          "last": false,
+          "long": "all",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "a",
+          "takes_value": false,
+          "value_names": []
+        }
+      ],
+      "long_about": "List processes started with exec\n\nID is the isles process ID that attach, send and kill take. PID is the Linux PID.",
+      "name": "ps",
+      "path": "isles ps",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles ps [OPTIONS] <NAME>"
+    },
+    {
+      "about": "Signal a process started with exec",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "process",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "PROCESS"
+          ]
+        },
+        {
+          "defaults": [
+            "TERM"
+          ],
+          "env": null,
+          "help": "Signal name or number, such as TERM, INT or KILL",
+          "id": "signal",
+          "last": false,
+          "long": "signal",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "s",
+          "takes_value": true,
+          "value_names": [
+            "SIGNAL"
+          ]
+        }
+      ],
+      "long_about": "Signal a process started with exec\n\nPROCESS is the isles process ID from `ps`, not the Linux PID.",
+      "name": "kill",
+      "path": "isles kill",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles kill [OPTIONS] <NAME> <PROCESS>"
+    },
+    {
+      "about": "Send a line to a process's stdin",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "process",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "PROCESS"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "text",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "TEXT"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Send TEXT without a newline",
+          "id": "no_newline",
+          "last": false,
+          "long": "no-newline",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": "n",
+          "takes_value": false,
+          "value_names": []
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Close the process's stdin after sending",
+          "id": "eof",
+          "last": false,
+          "long": "eof",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        }
+      ],
+      "long_about": null,
+      "name": "send",
+      "path": "isles send",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles send [OPTIONS] <NAME> <PROCESS> [TEXT]"
+    },
+    {
+      "about": "Write a file",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "path",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "PATH"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "file",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "FILE"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Permission bits, like 644",
+          "id": "mode",
+          "last": false,
+          "long": "mode",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "MODE"
+          ]
+        }
+      ],
+      "long_about": "Write a file\n\nFrom a local file or stdin.",
+      "name": "write",
+      "path": "isles write",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles write [OPTIONS] <NAME> <PATH> [FILE]"
+    },
+    {
+      "about": "Print a file",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "path",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "PATH"
+          ]
+        }
+      ],
+      "long_about": null,
+      "name": "read",
+      "path": "isles read",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles read <NAME> <PATH>"
+    },
+    {
+      "about": "Open a shell over SSH",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "args",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": true,
+          "positional": true,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "ARGS"
+          ]
+        }
+      ],
+      "long_about": "Open a shell over SSH\n\nPasses everything after the name to ssh unchanged. Adds your SSH key to the organization when it has none of yours.",
+      "name": "ssh",
+      "path": "isles ssh",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles ssh <NAME> [ARGS]..."
+    },
+    {
+      "about": "Manage SSH keys",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": null,
+      "name": "ssh-key",
+      "path": "isles ssh-key",
+      "subcommand_required": true,
+      "subcommands": [
+        {
+          "about": "Let a public key log in to every sandbox in the organization",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "file",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "FILE"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Name for the key. Defaults to the key's comment",
+              "id": "name",
+              "last": false,
+              "long": "name",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": "Let a public key log in to every sandbox in the organization\n\nWithout a file, uses the first of ~/.ssh/id_ed25519.pub, id_ecdsa.pub and id_rsa.pub that exists.",
+          "name": "add",
+          "path": "isles ssh-key add",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles ssh-key add [OPTIONS] [FILE]"
+        },
+        {
+          "about": "List the keys that can log in",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [],
+          "long_about": null,
+          "name": "ls",
+          "path": "isles ssh-key ls",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles ssh-key ls"
+        },
+        {
+          "about": "Remove a key",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "id",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "ID"
+              ]
+            }
+          ],
+          "long_about": "Remove a key\n\nIt stops working at once.",
+          "name": "rm",
+          "path": "isles ssh-key rm",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles ssh-key rm <ID>"
+        }
+      ],
+      "usage": "isles ssh-key <COMMAND>"
+    },
+    {
+      "about": "Manage API keys",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": null,
+      "name": "key",
+      "path": "isles key",
+      "subcommand_required": true,
+      "subcommands": [
+        {
+          "about": "Create an API key",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "A permission, such as sandboxes:use. Repeatable, or comma-separated. Within an area, manage includes use and read, and use includes read",
+              "id": "permissions",
+              "last": false,
+              "long": "permission",
+              "long_help": null,
+              "multiple": true,
+              "positional": false,
+              "possible_values": [],
+              "required": true,
+              "short": "p",
+              "takes_value": true,
+              "value_names": [
+                "PERMISSION"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Limit it to this sandbox. Repeatable. Without any, it covers every sandbox",
+              "id": "sandboxes",
+              "last": false,
+              "long": "sandbox",
+              "long_help": null,
+              "multiple": true,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Limit it to this environment. Repeatable",
+              "id": "environments",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": true,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Expiry time in RFC 3339: 2027-01-31T00:00:00Z. Without it, the key never expires",
+              "id": "expires",
+              "last": false,
+              "long": "expires",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "TIME"
+              ]
+            }
+          ],
+          "long_about": "Create an API key\n\nPrints the key once. It cannot have more permissions than the key that creates it.",
+          "name": "create",
+          "path": "isles key create",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles key create [OPTIONS] --permission <PERMISSION> <NAME>"
+        },
+        {
+          "about": "List API keys",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [],
+          "long_about": "List API keys\n\nShows each key's permissions.",
+          "name": "ls",
+          "path": "isles key ls",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles key ls"
+        },
+        {
+          "about": "Revoke an API key",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "id",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "ID"
+              ]
+            }
+          ],
+          "long_about": "Revoke an API key\n\nThe key stops working within a few seconds.",
+          "name": "rm",
+          "path": "isles key rm",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles key rm <ID>"
+        }
+      ],
+      "usage": "isles key <COMMAND>"
+    },
+    {
+      "about": "Manage variables and secrets",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": "Manage variables and secrets\n\nSandboxes get them as environment variables at their next start.",
+      "name": "env",
+      "path": "isles env",
+      "subcommand_required": true,
+      "subcommands": [
+        {
+          "about": "List variables and secrets",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": "List this sandbox's own variables and secrets, not the inherited ones",
+              "id": "sandbox",
+              "last": false,
+              "long": "sandbox",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": "s",
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "List this environment's instead of the default environment's",
+              "id": "environment",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": "List variables and secrets\n\nSecret values are never shown.",
+          "name": "ls",
+          "path": "isles env ls",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles env ls [OPTIONS]"
+        },
+        {
+          "about": "Set variables and secrets",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Set them on this sandbox only",
+              "id": "sandbox",
+              "last": false,
+              "long": "sandbox",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": "s",
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Set them in this environment instead of the default one",
+              "id": "environment",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Store them as secrets: their values cannot be read back",
+              "id": "secret",
+              "last": false,
+              "long": "secret",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": false,
+              "value_names": []
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "entries",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": true,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "KEY[=VALUE]"
+              ]
+            }
+          ],
+          "long_about": "Set variables and secrets\n\n`isles env set KEY=VALUE ...`. A lone `KEY` takes its value from stdin, which keeps a secret out of the shell's history.",
+          "name": "set",
+          "path": "isles env set",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles env set [OPTIONS] <KEY[=VALUE]>..."
+        },
+        {
+          "about": "Remove variables and secrets",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Remove them from this sandbox only",
+              "id": "sandbox",
+              "last": false,
+              "long": "sandbox",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": "s",
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Remove them from this environment instead of the default one",
+              "id": "environment",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "names",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": true,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "KEY"
+              ]
+            }
+          ],
+          "long_about": null,
+          "name": "rm",
+          "path": "isles env rm",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles env rm [OPTIONS] <KEY>..."
+        }
+      ],
+      "usage": "isles env <COMMAND>"
+    },
+    {
+      "about": "Manage environments",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": "Manage environments\n\nAn environment is a named set of variables, secrets and connections. Each sandbox is created in one.",
+      "name": "environment",
+      "path": "isles environment",
+      "subcommand_required": true,
+      "subcommands": [
+        {
+          "about": "List environments",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [],
+          "long_about": "List environments\n\nShows the current version of each and how many sandboxes use it.",
+          "name": "ls",
+          "path": "isles environment ls",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles environment ls"
+        },
+        {
+          "about": "Create an empty environment",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "What it is for",
+              "id": "description",
+              "last": false,
+              "long": "description",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "TEXT"
+              ]
+            }
+          ],
+          "long_about": "Create an empty environment\n\nFill it with `isles env set --environment NAME ...`. An existing environment stays unchanged.",
+          "name": "new",
+          "path": "isles environment new",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles environment new [OPTIONS] <NAME>"
+        },
+        {
+          "about": "Remove environments and their contents",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "names",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": true,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAMES"
+              ]
+            }
+          ],
+          "long_about": "Remove environments and their contents\n\nFails while sandboxes created in one of them exist.",
+          "name": "rm",
+          "path": "isles environment rm",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles environment rm <NAMES>..."
+        },
+        {
+          "about": "List an environment's versions",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [
+                "default"
+              ],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": "List an environment's versions\n\nNewest first, with the changes in each.",
+          "name": "versions",
+          "path": "isles environment versions",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles environment versions [NAME]"
+        },
+        {
+          "about": "Show what changed between two versions of an environment",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "from",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "FROM"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "to",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "TO"
+              ]
+            }
+          ],
+          "long_about": "Show what changed between two versions of an environment\n\nWithout TO, compares with the newest version.",
+          "name": "diff",
+          "path": "isles environment diff",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles environment diff <NAME> <FROM> [TO]"
+        }
+      ],
+      "usage": "isles environment <COMMAND>"
+    },
+    {
+      "about": "Manage provider connections",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": "Manage provider connections\n\nIsles stores the provider's key. A sandbox gets a token that only works from inside that sandbox, never the key.",
+      "name": "connection",
+      "path": "isles connection",
+      "subcommand_required": true,
+      "subcommands": [
+        {
+          "about": "List connections",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [],
+          "long_about": "List connections\n\nShows the environments that include each connection and the address sandboxes reach it at.",
+          "name": "ls",
+          "path": "isles connection ls",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection ls"
+        },
+        {
+          "about": "List connection presets",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [],
+          "long_about": "List connection presets\n\nA preset is a provider that needs only a key to create a connection.",
+          "name": "presets",
+          "path": "isles connection presets",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection presets"
+        },
+        {
+          "about": "Create a connection",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [
+                "custom"
+              ],
+              "env": null,
+              "help": "One of `isles connection presets`, or `custom` with --host, --header and --var",
+              "id": "preset",
+              "last": false,
+              "long": "preset",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "PRESET"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "A host to send the key to, instead of the preset's. Repeatable",
+              "id": "hosts",
+              "last": false,
+              "long": "host",
+              "long_help": null,
+              "multiple": true,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "HOST"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The request header that carries the key",
+              "id": "header",
+              "last": false,
+              "long": "header",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "HEADER"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The header's value, with `{secret}` where the key goes: `Bearer {secret}`",
+              "id": "format",
+              "last": false,
+              "long": "format",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "FORMAT"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "A variable to set in the sandbox, with `{url}` for the connection's address and `{token}` for the sandbox's token. Repeatable",
+              "id": "variables",
+              "last": false,
+              "long": "var",
+              "long_help": null,
+              "multiple": true,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME=VALUE"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The connection is an MCP server at this path on the first host: `--mcp /mcp`. Every agent that runs on a connection gets it",
+              "id": "mcp",
+              "last": false,
+              "long": "mcp",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "PATH"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Do not add it to the default environment: no sandbox can use it until an environment includes it",
+              "id": "detached",
+              "last": false,
+              "long": "detached",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": false,
+              "value_names": []
+            }
+          ],
+          "long_about": "Create a connection\n\n`isles connection add claude --preset anthropic <key`. Reads the key from stdin. Isles never shows it again.",
+          "name": "add",
+          "path": "isles connection add",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection add [OPTIONS] <NAME>"
+        },
+        {
+          "about": "Create a connection by signing in to a subscription",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": "`claude` or `chatgpt`",
+              "id": "provider",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "PROVIDER"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Name for the connection. Defaults to the provider. Signing in again under an existing name renews its tokens",
+              "id": "name",
+              "last": false,
+              "long": "name",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": "Create a connection by signing in to a subscription\n\n`chatgpt` prints a page to open and a code to enter there. `claude` reads the token from `claude setup-token` on stdin.",
+          "name": "sign-in",
+          "path": "isles connection sign-in",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection sign-in [OPTIONS] <PROVIDER>"
+        },
+        {
+          "about": "Connect GitHub repositories",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [],
+          "long_about": "Connect GitHub repositories\n\nUses an installation of the Isles GitHub App. Sandboxes can clone and push to the repositories the connection covers.",
+          "name": "github",
+          "path": "isles connection github",
+          "subcommand_required": true,
+          "subcommands": [
+            {
+              "about": "Print the link to install the App",
+              "after_long_help": null,
+              "aliases": [],
+              "args": [
+                {
+                  "defaults": [
+                    "github"
+                  ],
+                  "env": null,
+                  "help": "Name for the connection",
+                  "id": "name",
+                  "last": false,
+                  "long": "name",
+                  "long_help": null,
+                  "multiple": false,
+                  "positional": false,
+                  "possible_values": [],
+                  "required": false,
+                  "short": null,
+                  "takes_value": true,
+                  "value_names": [
+                    "NAME"
+                  ]
+                }
+              ],
+              "long_about": "Print the link to install the App\n\nAlso prints the state to pass to `finish`.",
+              "name": "install",
+              "path": "isles connection github install",
+              "subcommand_required": false,
+              "subcommands": [],
+              "usage": "isles connection github install [OPTIONS]"
+            },
+            {
+              "about": "Create the connection from an installation",
+              "after_long_help": null,
+              "aliases": [],
+              "args": [
+                {
+                  "defaults": [],
+                  "env": null,
+                  "help": null,
+                  "id": "installation_id",
+                  "last": false,
+                  "long": null,
+                  "long_help": null,
+                  "multiple": false,
+                  "positional": true,
+                  "possible_values": [],
+                  "required": true,
+                  "short": null,
+                  "takes_value": true,
+                  "value_names": [
+                    "INSTALLATION_ID"
+                  ]
+                },
+                {
+                  "defaults": [],
+                  "env": null,
+                  "help": null,
+                  "id": "code",
+                  "last": false,
+                  "long": null,
+                  "long_help": null,
+                  "multiple": false,
+                  "positional": true,
+                  "possible_values": [],
+                  "required": true,
+                  "short": null,
+                  "takes_value": true,
+                  "value_names": [
+                    "CODE"
+                  ]
+                },
+                {
+                  "defaults": [],
+                  "env": null,
+                  "help": null,
+                  "id": "state",
+                  "last": false,
+                  "long": null,
+                  "long_help": null,
+                  "multiple": false,
+                  "positional": true,
+                  "possible_values": [],
+                  "required": true,
+                  "short": null,
+                  "takes_value": true,
+                  "value_names": [
+                    "STATE"
+                  ]
+                }
+              ],
+              "long_about": "Create the connection from an installation\n\nTakes the installation ID and code from GitHub, and the state from `install`.",
+              "name": "finish",
+              "path": "isles connection github finish",
+              "subcommand_required": false,
+              "subcommands": [],
+              "usage": "isles connection github finish <INSTALLATION_ID> <CODE> <STATE>"
+            },
+            {
+              "about": "List the repositories the installation can reach",
+              "after_long_help": null,
+              "aliases": [],
+              "args": [
+                {
+                  "defaults": [],
+                  "env": null,
+                  "help": null,
+                  "id": "name",
+                  "last": false,
+                  "long": null,
+                  "long_help": null,
+                  "multiple": false,
+                  "positional": true,
+                  "possible_values": [],
+                  "required": true,
+                  "short": null,
+                  "takes_value": true,
+                  "value_names": [
+                    "NAME"
+                  ]
+                }
+              ],
+              "long_about": null,
+              "name": "repos",
+              "path": "isles connection github repos",
+              "subcommand_required": false,
+              "subcommands": [],
+              "usage": "isles connection github repos <NAME>"
+            },
+            {
+              "about": "Set the repositories the connection covers",
+              "after_long_help": null,
+              "aliases": [],
+              "args": [
+                {
+                  "defaults": [],
+                  "env": null,
+                  "help": null,
+                  "id": "name",
+                  "last": false,
+                  "long": null,
+                  "long_help": null,
+                  "multiple": false,
+                  "positional": true,
+                  "possible_values": [],
+                  "required": true,
+                  "short": null,
+                  "takes_value": true,
+                  "value_names": [
+                    "NAME"
+                  ]
+                },
+                {
+                  "defaults": [],
+                  "env": null,
+                  "help": null,
+                  "id": "repositories",
+                  "last": false,
+                  "long": null,
+                  "long_help": null,
+                  "multiple": true,
+                  "positional": true,
+                  "possible_values": [],
+                  "required": false,
+                  "short": null,
+                  "takes_value": true,
+                  "value_names": [
+                    "REPOSITORIES"
+                  ]
+                },
+                {
+                  "defaults": [],
+                  "env": null,
+                  "help": "Narrow what its token may do: `--permission contents=read`. Repeatable",
+                  "id": "permissions",
+                  "last": false,
+                  "long": "permission",
+                  "long_help": null,
+                  "multiple": true,
+                  "positional": false,
+                  "possible_values": [],
+                  "required": false,
+                  "short": null,
+                  "takes_value": true,
+                  "value_names": [
+                    "NAME=LEVEL"
+                  ]
+                }
+              ],
+              "long_about": "Set the repositories the connection covers\n\nEach as owner/name. With none, no sandbox gets the connection.",
+              "name": "cover",
+              "path": "isles connection github cover",
+              "subcommand_required": false,
+              "subcommands": [],
+              "usage": "isles connection github cover [OPTIONS] <NAME> [REPOSITORIES]..."
+            }
+          ],
+          "usage": "isles connection github <COMMAND>"
+        },
+        {
+          "about": "Replace a connection's key with one read from stdin",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": null,
+          "name": "rotate",
+          "path": "isles connection rotate",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection rotate <NAME>"
+        },
+        {
+          "about": "Block every request through a connection",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": "Block every request through a connection\n\nKeeps the connection. `unblock` lets requests through again.",
+          "name": "block",
+          "path": "isles connection block",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection block <NAME>"
+        },
+        {
+          "about": "Let requests through a blocked connection again",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": null,
+          "name": "unblock",
+          "path": "isles connection unblock",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection unblock <NAME>"
+        },
+        {
+          "about": "Add a connection to an environment",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The environment, instead of the default one",
+              "id": "environment",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": "Add a connection to an environment\n\nUses the default environment unless --environment is set. Its sandboxes can use the connection from their next start.",
+          "name": "attach",
+          "path": "isles connection attach",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection attach [OPTIONS] <NAME>"
+        },
+        {
+          "about": "Remove a connection from an environment",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The environment, instead of the default one",
+              "id": "environment",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
+          "long_about": "Remove a connection from an environment\n\nUses the default environment unless --environment is set. Sandboxes lose the connection at once.",
+          "name": "detach",
+          "path": "isles connection detach",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection detach [OPTIONS] <NAME>"
+        },
+        {
+          "about": "Remove connections and their keys",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "names",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": true,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAMES"
+              ]
+            }
+          ],
+          "long_about": null,
+          "name": "rm",
+          "path": "isles connection rm",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles connection rm <NAMES>..."
+        }
+      ],
+      "usage": "isles connection <COMMAND>"
+    },
+    {
+      "about": "Choose each coding agent's connection",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [],
+      "long_about": "Choose each coding agent's connection\n\nEach agent then works in every sandbox without setup.",
+      "name": "agent",
+      "path": "isles agent",
+      "subcommand_required": true,
+      "subcommands": [
+        {
+          "about": "List agents",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [],
+          "long_about": "List agents\n\nShows each agent's connection and the connection kinds it supports.",
+          "name": "ls",
+          "path": "isles agent ls",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles agent ls"
+        },
+        {
+          "about": "Run an agent on a connection",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "agent",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "AGENT"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "connection",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "CONNECTION"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The model it starts with, instead of the connection's default",
+              "id": "model",
+              "last": false,
+              "long": "model",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "MODEL"
+              ]
+            }
+          ],
+          "long_about": "Run an agent on a connection\n\n`isles agent use codex chatgpt`. Adds the connection to the default environment when it is missing there.",
+          "name": "use",
+          "path": "isles agent use",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles agent use [OPTIONS] <AGENT> <CONNECTION>"
+        },
+        {
+          "about": "Change the model an agent starts with",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "agent",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "AGENT"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "model",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "MODEL"
+              ]
+            }
+          ],
+          "long_about": "Change the model an agent starts with\n\n`-` restores the default.",
+          "name": "model",
+          "path": "isles agent model",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles agent model <AGENT> <MODEL>"
+        },
+        {
+          "about": "Take an agent off its connection",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "agent",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "AGENT"
+              ]
+            }
+          ],
+          "long_about": "Take an agent off its connection\n\nThe connection stays in the default environment.",
+          "name": "clear",
+          "path": "isles agent clear",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles agent clear <AGENT>"
+        }
+      ],
+      "usage": "isles agent <COMMAND>"
+    }
+  ],
+  "usage": "isles <COMMAND>"
+}

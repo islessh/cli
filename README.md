@@ -1,48 +1,18 @@
-# isles
+# Isles CLI
 
-The command-line tool for [Isles](https://isles.sh) sandboxes.
-
-## Install
-
-macOS and Linux:
+Use `cargo install --path . --locked` to install this checkout. The [installation guide](https://docs.isles.sh) covers published releases. Run `isles login` or supply `ISLES_API_KEY` through your environment.
 
 ```sh
-curl -fsSL https://isles.sh/install.sh | sh
+isles new web
+isles exec web -- uname -a
+isles ls
+isles stop web
+isles new --ensure web
+isles rm web
 ```
 
-Windows (Command Prompt or PowerShell):
+`isles new web` reserves a globally unique name and fails if it is taken. Use `--ensure` in scripts to reuse and start your existing sandbox. Sleep preserves the session. Stop shuts down the VM while retaining its disk. Removing a sandbox deletes the disk.
 
-```powershell
-powershell -c "irm https://isles.sh/install.ps1 | iex"
-```
+`isles expose web 8080` makes that service public over HTTPS. Add an SSH key with `isles ssh-key add` before using `isles ssh web`. Run `isles --help` for commands and `isles <command> --help` for flags.
 
-From source:
-
-```sh
-cargo install --git https://github.com/islessh/cli
-```
-
-The install scripts put the binary in `~/.local/bin` (`%LOCALAPPDATA%\isles\bin`
-on Windows). Set `ISLES_INSTALL_DIR` to install somewhere else, or
-`ISLES_VERSION` to install a specific release.
-
-## Quick start
-
-```sh
-isles login                        # sign in through the browser
-isles new web                      # create a sandbox named web
-isles exec web -- uname -a         # run a command in it
-isles expose web 8080              # print a public HTTPS address for port 8080
-isles ssh web                      # needs a key added with `isles ssh-key add`
-isles remove web
-```
-
-`isles --help` lists every command, and `isles <command> --help` its options.
-
-## Documentation
-
-https://docs.isles.sh
-
-## License
-
-[MIT](LICENSE)
+[Documentation](https://docs.isles.sh) · [MIT](LICENSE)

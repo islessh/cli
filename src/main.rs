@@ -40,9 +40,12 @@ enum Command {
     Logout,
     /// Create a sandbox
     ///
-    /// Returns the existing sandbox when the name is taken.
+    /// A name must be available unless --ensure is given.
     New {
         name: Option<String>,
+        /// Return the existing sandbox if it already exists.
+        #[arg(long, requires = "name")]
+        ensure: bool,
         /// Start from a snapshot instead of the base image.
         #[arg(long, value_name = "SNAPSHOT")]
         from: Option<String>,
@@ -70,8 +73,7 @@ enum Command {
     },
     /// Stop a sandbox
     ///
-    /// Frees its memory. Inside a sandbox, omit the name to stop that sandbox:
-    /// only its owner can start it again.
+    /// Ends running processes and keeps files. Omit the name inside the sandbox.
     Stop { name: Option<String> },
     /// Put a sandbox to sleep
     ///
@@ -81,9 +83,9 @@ enum Command {
     ///
     /// Inside a sandbox, shows the sandbox instead.
     Whoami,
-    /// Start a stopped sandbox
+    /// Boot a stopped sandbox or wake a sleeping one
     Start { name: String },
-    /// Copy a running sandbox
+    /// Copy a running or sleeping sandbox
     ///
     /// Copies its memory too. The original keeps running.
     Fork {
@@ -91,7 +93,7 @@ enum Command {
         /// Names for the copies. Without names, Isles generates them.
         names: Vec<String>,
         /// How many copies to make when no names are given.
-        #[arg(short = 'n', long, default_value_t = 1)]
+        #[arg(short = 'n', long, default_value_t = 1, conflicts_with = "names")]
         count: usize,
     },
     /// Drive a sandbox's desktop
@@ -169,7 +171,7 @@ enum Command {
     Ports { name: Option<String> },
     /// Run a command
     ///
-    /// Wakes the sandbox if it is asleep.
+    /// Wakes the sandbox if it is sleeping.
     Exec {
         name: String,
         /// Set an environment variable. Repeatable.
@@ -187,7 +189,7 @@ enum Command {
         /// Run in the background and print the process ID.
         #[arg(short = 'd', long)]
         detach: bool,
-        /// Fail if the sandbox is asleep.
+        /// Fail if the sandbox is sleeping.
         #[arg(long)]
         no_wake: bool,
         #[arg(
@@ -201,7 +203,7 @@ enum Command {
     /// Follow a background process
     ///
     /// Ctrl+C detaches, and the process keeps running. Wakes the sandbox if it
-    /// is asleep.
+    /// is sleeping.
     Attach {
         name: String,
         process: u64,
@@ -217,7 +219,7 @@ enum Command {
         /// Send Ctrl+C to the process.
         #[arg(long)]
         forward_signals: bool,
-        /// Fail if the sandbox is asleep.
+        /// Fail if the sandbox is sleeping.
         #[arg(long)]
         no_wake: bool,
     },
@@ -362,7 +364,7 @@ async fn start() {
 /// that is the sandbox's own node, which needs no key.
 fn locate(name: Option<&str>) -> anyhow::Result<(Api, String)> {
     match name {
-        Some(name) => Ok((Api::from_env()?, format!("/v1/sandboxes/{name}"))),
+        Some(name) => Ok((Api::from_env()?, sandbox::path(name)?)),
         None if api::in_sandbox() => Ok((Api::for_this_sandbox()?, "/v1/self".into())),
         None => bail!("missing sandbox name: pass one, or run the command inside a sandbox"),
     }
@@ -393,7 +395,7 @@ async fn run(command: Command) -> anyhow::Result<i32> {
         Command::Url { target } => {
             let (name, port) = name_and_port(target)?;
             let (api, path) = locate(name)?;
-            sandbox::url(&api, &path, port).await?;
+            ports::url(&api, &path, port).await?;
             return Ok(0);
         }
         Command::Expose { target, raw, close } => {
@@ -402,7 +404,7 @@ async fn run(command: Command) -> anyhow::Result<i32> {
             let Some(port) = port else {
                 bail!("missing port")
             };
-            sandbox::expose(&api, &path, port, *raw, *close).await?;
+            ports::expose(&api, &path, port, *raw, *close).await?;
             return Ok(0);
         }
         Command::Snapshot { command: None } => {
@@ -454,11 +456,12 @@ async fn run(command: Command) -> anyhow::Result<i32> {
         Command::Whoami => sandbox::signed_in(&api).await?,
         Command::New {
             name,
+            ensure,
             from,
             idle,
             size,
             environment,
-        } => sandbox::new(&api, name, from, idle, size, environment).await?,
+        } => sandbox::new(&api, name, from, idle, size, environment, ensure).await?,
         Command::Idle { name, seconds } => sandbox::idle(&api, &name, seconds).await?,
         Command::Ls => sandbox::list(&api).await?,
         Command::Rm { names } => sandbox::remove(&api, names).await?,
