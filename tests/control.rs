@@ -8,7 +8,7 @@ use std::{
 };
 
 fn vm(name: &str) -> Value {
-    json!({"name":name,"id":name,"host":format!("{name}.test"),"state":"running","archived":false,"health":"healthy"})
+    json!({"name":name,"id":name,"host":format!("{name}.test"),"size":1,"state":"running","archived":false,"health":"healthy"})
 }
 fn run(args: &[&str], calls: Vec<(&'static str, Option<Value>, Value)>) -> String {
     let socket = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -71,6 +71,38 @@ fn run(args: &[&str], calls: Vec<(&'static str, Option<Value>, Value)>) -> Strin
     server.join().unwrap();
     String::from_utf8(out.stdout).unwrap()
 }
+#[test]
+fn resize_only_restarts_when_requested() {
+    for restart in [false, true] {
+        let mut args = vec!["resize", "web", "4"];
+        let mut updated = vm("web");
+        updated["size"] = json!(4);
+        if restart {
+            args.push("--restart");
+        } else {
+            updated["state"] = json!("stopped");
+        }
+        run(
+            &args,
+            vec![(
+                "PATCH /v1/sandboxes/web",
+                Some(json!({"size":4,"restart":restart})),
+                updated,
+            )],
+        );
+    }
+}
+
+#[test]
+fn resize_rejects_unknown_sizes_before_connecting() {
+    let out = Command::new(env!("CARGO_BIN_EXE_isles"))
+        .args(["resize", "web", "3"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("1, 2, 4 or 8"));
+}
+
 #[test]
 fn listing_keeps_all_three_dimensions() {
     let mut down = vm("beta");

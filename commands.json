@@ -127,7 +127,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Size in units of 2 vCPUs and 4 GiB: 1 or 2",
+          "help": "Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8",
           "id": "size",
           "last": false,
           "long": "size",
@@ -216,6 +216,71 @@
       "subcommand_required": false,
       "subcommands": [],
       "usage": "isles idle <NAME> <SECONDS>"
+    },
+    {
+      "about": "Change a sandbox's CPU and memory",
+      "after_long_help": null,
+      "aliases": [],
+      "args": [
+        {
+          "defaults": [],
+          "env": null,
+          "help": null,
+          "id": "name",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "NAME"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8",
+          "id": "size",
+          "last": false,
+          "long": null,
+          "long_help": null,
+          "multiple": false,
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "short": null,
+          "takes_value": true,
+          "value_names": [
+            "SIZE"
+          ]
+        },
+        {
+          "defaults": [],
+          "env": null,
+          "help": "Allow Isles to stop, resize and restart the sandbox. Ends running processes",
+          "id": "restart",
+          "last": false,
+          "long": "restart",
+          "long_help": null,
+          "multiple": false,
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "short": null,
+          "takes_value": false,
+          "value_names": []
+        }
+      ],
+      "long_about": "Change a sandbox's CPU and memory\n\nA stopped sandbox stays stopped. To resize a running or sleeping sandbox, save your work first and pass --restart. Files on disk are preserved.",
+      "name": "resize",
+      "path": "isles resize",
+      "subcommand_required": false,
+      "subcommands": [],
+      "usage": "isles resize [OPTIONS] <NAME> <SIZE>"
     },
     {
       "about": "List sandboxes",

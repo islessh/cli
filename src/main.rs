@@ -52,8 +52,8 @@ enum Command {
         /// Put it to sleep after this many idle seconds. It wakes on next use.
         #[arg(long, value_name = "SECONDS")]
         idle: Option<u32>,
-        /// Size in units of 2 vCPUs and 4 GiB: 1 or 2.
-        #[arg(long, value_name = "UNITS")]
+        /// Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8.
+        #[arg(long, value_name = "UNITS", value_parser = sandbox_size)]
         size: Option<u32>,
         /// Create the sandbox in this environment. Its variables and secrets
         /// override the default environment's.
@@ -64,6 +64,19 @@ enum Command {
     ///
     /// Idle seconds before the sandbox sleeps. 0 means never.
     Idle { name: String, seconds: u32 },
+    /// Change a sandbox's CPU and memory
+    ///
+    /// A stopped sandbox stays stopped. To resize a running or sleeping sandbox,
+    /// save your work first and pass --restart. Files on disk are preserved.
+    Resize {
+        name: String,
+        /// Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8.
+        #[arg(value_parser = sandbox_size)]
+        size: u32,
+        /// Allow Isles to stop, resize and restart the sandbox. Ends running processes.
+        #[arg(long)]
+        restart: bool,
+    },
     /// List sandboxes
     Ls,
     /// Remove sandboxes
@@ -384,6 +397,13 @@ fn name_and_port(target: &[String]) -> anyhow::Result<(Option<&str>, Option<u16>
     }
 }
 
+fn sandbox_size(input: &str) -> Result<u32, &'static str> {
+    match input.parse() {
+        Ok(size @ (1 | 2 | 4 | 8)) => Ok(size),
+        _ => Err("choose a size of 1, 2, 4 or 8"),
+    }
+}
+
 async fn run(command: Command) -> anyhow::Result<i32> {
     // These may target the sandbox they run in, which needs no API key.
     match &command {
@@ -463,6 +483,11 @@ async fn run(command: Command) -> anyhow::Result<i32> {
             environment,
         } => sandbox::new(&api, name, from, idle, size, environment, ensure).await?,
         Command::Idle { name, seconds } => sandbox::idle(&api, &name, seconds).await?,
+        Command::Resize {
+            name,
+            size,
+            restart,
+        } => sandbox::resize(&api, &name, size, restart).await?,
         Command::Ls => sandbox::list(&api).await?,
         Command::Rm { names } => sandbox::remove(&api, names).await?,
         Command::Start { name } => sandbox::start(&api, &name).await?,

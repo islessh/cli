@@ -1,7 +1,7 @@
 mod inventory;
 mod power;
 pub use inventory::{list, signed_in, whoami};
-pub use power::{active, idle, new, sleep, sleep_named, start, stop};
+pub use power::{active, idle, new, resize, sleep, sleep_named, start, stop};
 
 use crate::api::Api;
 use anyhow::{Context, Result, ensure};
@@ -18,6 +18,7 @@ struct Machine {
     id: String,
     name: String,
     state: String,
+    size: u32,
     health: String,
     operation: Option<String>,
     archived: bool,

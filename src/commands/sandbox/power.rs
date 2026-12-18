@@ -40,6 +40,24 @@ pub async fn idle(api: &Api, name: &str, seconds: u32) -> Result<()> {
     .await?;
     Ok(())
 }
+pub async fn resize(api: &Api, name: &str, size: u32, restart: bool) -> Result<()> {
+    let vm: Machine = api
+        .read(
+            Method::PATCH,
+            &path(name)?,
+            Some(json!({ "size": size, "restart": restart })),
+        )
+        .await?;
+    ensure!(
+        vm.size == size,
+        "Isles did not confirm the requested size. Check 'isles ls'"
+    );
+    if vm.operation.is_some() {
+        return wait(api, vm).await;
+    }
+    vm.status()
+}
+
 pub async fn start(api: &Api, name: &str) -> Result<()> {
     let vm = api
         .read(Method::POST, &format!("{}/start", path(name)?), None)

@@ -21,8 +21,8 @@ pub async fn list(api: &Api) -> Result<()> {
         .unwrap_or(0)
         .max(4);
     println!(
-        "{:<width$}  {:<8}  {:<11}  {:<10}  HOST",
-        "NAME", "STATE", "HEALTH", "OPERATION"
+        "{:<width$}  {:<8}  {:<4}  {:<11}  {:<10}  HOST",
+        "NAME", "STATE", "SIZE", "HEALTH", "OPERATION"
     );
     for vm in items {
         let mut host = vm.host;
@@ -39,9 +39,10 @@ pub async fn list(api: &Api) -> Result<()> {
             host.push_str(&format!("  [expires {at}]"))
         }
         println!(
-            "{:<width$}  {:<8}  {:<11}  {:<10}  {host}",
+            "{:<width$}  {:<8}  {:<4}  {:<11}  {:<10}  {host}",
             vm.name,
             vm.state,
+            vm.size,
             vm.health,
             vm.operation.as_deref().unwrap_or("-")
         );
@@ -86,6 +87,7 @@ struct Guest {
     memory_mib: u32,
     idle_timeout: u32,
     egress: Egress,
+    abuse_hold: Option<super::AbuseHold>,
     environment: String,
     environment_outdated: bool,
     #[serde(flatten)]
@@ -109,6 +111,9 @@ pub async fn whoami(api: &Api) -> Result<()> {
     };
     println!("idle timeout  {idle}");
     let rules = [vm.egress.domains, vm.egress.cidrs].concat().join(", ");
+    if vm.abuse_hold.is_some() {
+        println!("networking    paused");
+    }
     println!("egress        {} {rules}", vm.egress.mode);
     let next = if vm.environment_outdated {
         " (restart to apply)"
