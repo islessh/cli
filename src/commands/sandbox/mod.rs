@@ -13,6 +13,19 @@ use serde_json::{Value, json};
 struct AbuseHold {
     reason: String,
 }
+
+impl AbuseHold {
+    fn status(&self) -> &'static str {
+        match self.reason.as_str() {
+            "service_fanout" => "paused (same login or database port on many hosts)",
+            "network_scan" | "scanning" => "paused (many network destinations)",
+            "port_scan" => "paused (many destination ports)",
+            "flood" => "paused (high outbound traffic)",
+            _ => "paused",
+        }
+    }
+}
+
 #[derive(Deserialize)]
 struct Machine {
     id: String,

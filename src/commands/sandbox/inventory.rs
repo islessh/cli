@@ -33,7 +33,7 @@ pub async fn list(api: &Api) -> Result<()> {
             host.push_str(&format!("  [stopped for {reason}]"))
         }
         if let Some(hold) = vm.abuse_hold {
-            host.push_str(&format!("  [network paused: {}]", hold.reason))
+            host.push_str(&format!("  [network {}]", hold.status()))
         }
         if let Some(at) = vm.delete_at {
             host.push_str(&format!("  [expires {at}]"))
@@ -111,8 +111,8 @@ pub async fn whoami(api: &Api) -> Result<()> {
     };
     println!("idle timeout  {idle}");
     let rules = [vm.egress.domains, vm.egress.cidrs].concat().join(", ");
-    if vm.abuse_hold.is_some() {
-        println!("networking    paused");
+    if let Some(hold) = vm.abuse_hold {
+        println!("networking    {}", hold.status());
     }
     println!("egress        {} {rules}", vm.egress.mode);
     let next = if vm.environment_outdated {

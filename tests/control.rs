@@ -131,6 +131,32 @@ fn listing_keeps_all_three_dimensions() {
     );
 }
 #[test]
+fn listing_explains_current_and_older_network_holds() {
+    let held = |name, reason| {
+        let mut sandbox = vm(name);
+        sandbox["abuse_hold"] = json!({"reason":reason});
+        sandbox
+    };
+    let out = run(
+        &["ls"],
+        vec![(
+            "GET /v1/sandboxes?limit=200",
+            None,
+            json!({"sandboxes":[
+                held("fleet", "service_fanout"),
+                held("old", "scanning"),
+                held("other", "future_reason")
+            ]}),
+        )],
+    );
+    assert!(
+        out.contains("fleet.test  [network paused (same login or database port on many hosts)]")
+    );
+    assert!(out.contains("old.test  [network paused (many network destinations)]"));
+    assert!(out.contains("other.test  [network paused]"));
+}
+
+#[test]
 fn named_forks_send_only_names() {
     let out = run(
         &["fork", "web", "copy"],
