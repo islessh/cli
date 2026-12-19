@@ -59,15 +59,22 @@ pub async fn by_day(api: &Api, days: u32) -> anyhow::Result<()> {
         .await?;
     let hours = |seconds: &Value| seconds.as_f64().unwrap_or_default() / 3600.0;
     // Priced at today's rates; `isles billing --ledger` has what was charged.
-    let cost = |micros: &Value| format!("${:.2}", micros.as_f64().unwrap_or_default() / 1e6);
+    let cost = |micros: &Value| {
+        let dollars = micros.as_f64().unwrap_or_default() / 1e6;
+        if dollars > 0.0 && dollars < 0.01 {
+            format!("${dollars:.6}")
+        } else {
+            format!("${dollars:.2}")
+        }
+    };
     println!(
-        "{:<12}  {:>10}  {:>14}  {:>9}",
-        "DAY", "UNIT-HOURS", "STORAGE", "COST"
+        "{:<12}  {:>10}  {:>15}  {:>9}",
+        "DAY", "UNIT-HOURS", "AVG HOURLY PEAK", "COST"
     );
     for day in usage["days"].as_array().into_iter().flatten() {
         let stored = day["snapshot_bytes"].as_f64().unwrap_or_default() / GIB;
         println!(
-            "{:<12}  {:>10.1}  {:>10.1} GiB  {:>9}",
+            "{:<12}  {:>10.1}  {:>11.1} GiB  {:>9}",
             day["date"].as_str().unwrap_or_default(),
             hours(&day["unit_seconds"]),
             stored,
@@ -75,7 +82,7 @@ pub async fn by_day(api: &Api, days: u32) -> anyhow::Result<()> {
         );
     }
     println!(
-        "{:<12}  {:>10.1}  {:>14}  {:>9}",
+        "{:<12}  {:>10.1}  {:>15}  {:>9}",
         "total",
         hours(&usage["compute"]["unit_seconds"]),
         "",
