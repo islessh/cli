@@ -103,7 +103,10 @@ impl Node {
     }
 
     pub fn http(&self) -> anyhow::Result<reqwest::Client> {
-        let mut builder = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none());
+        // Let large downloads keep enough data in flight on high-latency links.
+        let mut builder = reqwest::Client::builder()
+            .http2_adaptive_window(true)
+            .redirect(reqwest::redirect::Policy::none());
         if let Some(pem) = extra_ca()? {
             builder = builder.add_root_certificate(reqwest::Certificate::from_pem(&pem)?);
         }
