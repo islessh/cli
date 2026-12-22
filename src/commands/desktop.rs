@@ -182,7 +182,7 @@ async fn record(api: &Api, name: &str, file: &PathBuf, length: Duration) -> anyh
     let (width, height) = loop {
         match tokio::time::timeout(Duration::from_secs(30), read_message(&mut recv, 1 << 20)).await
         {
-            Ok(Ok(Some((CONFIG, body)))) if body.len() == 4 => {
+            Ok(Ok(Some((CONFIG, body)))) if body.len() == 8 => {
                 break (
                     u16::from_le_bytes([body[0], body[1]]),
                     u16::from_le_bytes([body[2], body[3]]),
