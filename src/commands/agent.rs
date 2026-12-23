@@ -9,36 +9,63 @@ pub enum Command {
     /// List agents
     ///
     /// Shows each agent's connection and the connection kinds it supports.
-    Ls,
+    Ls {
+        /// The environment, instead of the default one.
+        #[arg(long, value_name = "NAME")]
+        environment: Option<String>,
+    },
     /// Run an agent on a connection
     ///
-    /// `isles agent use codex chatgpt`. Adds the connection to the default
-    /// environment when it is missing there.
+    /// `isles agent use codex chatgpt`. Without --environment, also adds the
+    /// connection to the default environment when it is missing there.
     Use {
         agent: String,
         connection: String,
         /// The model it starts with, instead of the connection's default.
         #[arg(long)]
         model: Option<String>,
+        /// The environment, instead of the default one.
+        #[arg(long, value_name = "NAME")]
+        environment: Option<String>,
     },
     /// Change the model an agent starts with
     ///
     /// `-` restores the default.
-    Model { agent: String, model: String },
+    Model {
+        agent: String,
+        model: String,
+        /// The environment, instead of the default one.
+        #[arg(long, value_name = "NAME")]
+        environment: Option<String>,
+    },
     /// Take an agent off its connection
     ///
-    /// The connection stays in the default environment.
-    Clear { agent: String },
+    /// The connection stays in the environments that list it.
+    Clear {
+        agent: String,
+        /// The environment, instead of the default one.
+        #[arg(long, value_name = "NAME")]
+        environment: Option<String>,
+    },
+}
+
+fn agents_path(environment: Option<&str>) -> String {
+    match environment {
+        None | Some("default") => "/v1/agents".into(),
+        Some(name) => format!("/v1/environments/{name}/agents"),
+    }
 }
 
 pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
-    let put = |agent: String, body: Value| async move {
-        api.call(Method::PUT, &format!("/v1/agents/{agent}"), Some(body))
+    let put = |environment: Option<String>, agent: String, body: Value| async move {
+        let path = agents_path(environment.as_deref());
+        api.call(Method::PUT, &format!("{path}/{agent}"), Some(body))
             .await
     };
     match command {
-        Command::Ls => {
-            let reply = api.call(Method::GET, "/v1/agents", None).await?;
+        Command::Ls { environment } => {
+            let path = agents_path(environment.as_deref());
+            let reply = api.call(Method::GET, &path, None).await?;
             println!(
                 "{:<14}  {:<24}  {:<36}  {:<9}  RUNS ON",
                 "NAME", "CONNECTION", "MODEL", "STATE"
@@ -73,23 +100,30 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
             agent,
             connection,
             model,
+            environment,
         } => {
             let mut body = Map::new();
             body.insert("connection".into(), json!(connection));
             if let Some(model) = model {
                 body.insert("model".into(), json!(model));
             }
-            put(agent, Value::Object(body)).await?;
+            put(environment, agent, Value::Object(body)).await?;
         }
-        Command::Model { agent, model } => {
+        Command::Model {
+            agent,
+            model,
+            environment,
+        } => {
             put(
+                environment,
                 agent,
                 json!({ "model": if model == "-" { Value::Null } else { json!(model) } }),
             )
             .await?;
         }
-        Command::Clear { agent } => {
-            api.call(Method::DELETE, &format!("/v1/agents/{agent}"), None)
+        Command::Clear { agent, environment } => {
+            let path = agents_path(environment.as_deref());
+            api.call(Method::DELETE, &format!("{path}/{agent}"), None)
                 .await?;
         }
     }

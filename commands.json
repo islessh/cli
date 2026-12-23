@@ -3440,13 +3440,32 @@
           "about": "List agents",
           "after_long_help": null,
           "aliases": [],
-          "args": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The environment, instead of the default one",
+              "id": "environment",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            }
+          ],
           "long_about": "List agents\n\nShows each agent's connection and the connection kinds it supports.",
           "name": "ls",
           "path": "isles agent ls",
           "subcommand_required": false,
           "subcommands": [],
-          "usage": "isles agent ls"
+          "usage": "isles agent ls [OPTIONS]"
         },
         {
           "about": "Run an agent on a connection",
@@ -3506,9 +3525,27 @@
               "value_names": [
                 "MODEL"
               ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The environment, instead of the default one",
+              "id": "environment",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
             }
           ],
-          "long_about": "Run an agent on a connection\n\n`isles agent use codex chatgpt`. Adds the connection to the default environment when it is missing there.",
+          "long_about": "Run an agent on a connection\n\n`isles agent use codex chatgpt`. Without --environment, also adds the connection to the default environment when it is missing there.",
           "name": "use",
           "path": "isles agent use",
           "subcommand_required": false,
@@ -3555,6 +3592,24 @@
               "value_names": [
                 "MODEL"
               ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The environment, instead of the default one",
+              "id": "environment",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
             }
           ],
           "long_about": "Change the model an agent starts with\n\n`-` restores the default.",
@@ -3562,7 +3617,7 @@
           "path": "isles agent model",
           "subcommand_required": false,
           "subcommands": [],
-          "usage": "isles agent model <AGENT> <MODEL>"
+          "usage": "isles agent model [OPTIONS] <AGENT> <MODEL>"
         },
         {
           "about": "Take an agent off its connection",
@@ -3586,14 +3641,32 @@
               "value_names": [
                 "AGENT"
               ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "The environment, instead of the default one",
+              "id": "environment",
+              "last": false,
+              "long": "environment",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
             }
           ],
-          "long_about": "Take an agent off its connection\n\nThe connection stays in the default environment.",
+          "long_about": "Take an agent off its connection\n\nThe connection stays in the environments that list it.",
           "name": "clear",
           "path": "isles agent clear",
           "subcommand_required": false,
           "subcommands": [],
-          "usage": "isles agent clear <AGENT>"
+          "usage": "isles agent clear [OPTIONS] <AGENT>"
         }
       ],
       "usage": "isles agent <COMMAND>"

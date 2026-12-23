@@ -181,3 +181,41 @@ fn start_waits_for_restore() {
         ],
     );
 }
+
+#[test]
+fn agents_run_per_environment() {
+    let staging = ["--environment", "staging"];
+    let put = "PUT /v1/environments/staging/agents/codex";
+    let list = json!({"agents":[{"name":"codex","connection":"chatgpt","model":null,"ready":true,"accepts":[]}]});
+    let out = run(
+        &[&["agent", "ls"][..], &staging].concat(),
+        vec![("GET /v1/environments/staging/agents", None, list)],
+    );
+    assert!(out.contains("chatgpt"));
+    run(
+        &[&["agent", "use", "codex", "chatgpt"][..], &staging].concat(),
+        vec![(put, Some(json!({"connection":"chatgpt"})), json!({}))],
+    );
+    run(
+        &[&["agent", "model", "codex", "-"][..], &staging].concat(),
+        vec![(put, Some(json!({"model":null})), json!({}))],
+    );
+    run(
+        &[&["agent", "clear", "codex"][..], &staging].concat(),
+        vec![(
+            "DELETE /v1/environments/staging/agents/codex",
+            None,
+            json!({}),
+        )],
+    );
+    for args in [&[][..], &["--environment", "default"]] {
+        run(
+            &[&["agent", "use", "codex", "chatgpt"][..], args].concat(),
+            vec![(
+                "PUT /v1/agents/codex",
+                Some(json!({"connection":"chatgpt"})),
+                json!({}),
+            )],
+        );
+    }
+}
