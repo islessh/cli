@@ -13,7 +13,7 @@ pub enum Command {
     ///
     /// Secret values are never shown.
     Ls {
-        /// List this sandbox's own variables and secrets, not the inherited ones.
+        /// List this sandbox's own variables and secrets, not its environment's.
         #[arg(short, long, value_name = "NAME")]
         sandbox: Option<String>,
         /// List this environment's instead of the default environment's.
@@ -150,16 +150,25 @@ pub enum EnvironmentCommand {
     ///
     /// Shows the current version of each and how many sandboxes use it.
     Ls,
-    /// Create an empty environment
+    /// Create an environment, empty or as a copy of another
     ///
     /// Fill it with `isles env set --environment NAME ...`. An existing
-    /// environment stays unchanged.
+    /// environment stays unchanged, and copying to one fails.
     New {
         name: String,
         /// What it is for.
         #[arg(long, value_name = "TEXT")]
         description: Option<String>,
+        /// Start with this environment's variables, secrets, connections, agents
+        /// and GitHub repositories. Later changes to either stay separate.
+        #[arg(long, value_name = "NAME")]
+        copy_from: Option<String>,
     },
+    /// Rename an environment
+    ///
+    /// Its sandboxes, snapshots and API keys follow. Code that uses the old
+    /// name has to change.
+    Rename { name: String, new_name: String },
     /// Remove environments and their contents
     ///
     /// Fails while sandboxes created in one of them exist.
@@ -204,11 +213,23 @@ pub async fn environments(api: &Api, command: EnvironmentCommand) -> anyhow::Res
                 );
             }
         }
-        EnvironmentCommand::New { name, description } => {
+        EnvironmentCommand::New {
+            name,
+            description,
+            copy_from,
+        } => {
+            let mut body = json!({ "description": description });
+            if let Some(source) = copy_from {
+                body["copy_from"] = json!(source);
+            }
+            api.call(Method::PUT, &format!("/v1/environments/{name}"), Some(body))
+                .await?;
+        }
+        EnvironmentCommand::Rename { name, new_name } => {
             api.call(
-                Method::PUT,
+                Method::PATCH,
                 &format!("/v1/environments/{name}"),
-                Some(json!({ "description": description })),
+                Some(json!({ "name": new_name })),
             )
             .await?;
         }

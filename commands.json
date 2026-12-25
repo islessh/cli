@@ -127,7 +127,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8",
+          "help": "Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8. The default is 1, and 2 is recommended for coding agents",
           "id": "size",
           "last": false,
           "long": "size",
@@ -145,7 +145,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Create the sandbox in this environment. Its variables and secrets override the default environment's",
+          "help": "Create the sandbox in this environment instead of the default one",
           "id": "environment",
           "last": false,
           "long": "environment",
@@ -2351,7 +2351,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "List this sandbox's own variables and secrets, not the inherited ones",
+              "help": "List this sandbox's own variables and secrets, not its environment's",
               "id": "sandbox",
               "last": false,
               "long": "sandbox",
@@ -2568,7 +2568,7 @@
           "usage": "isles environment ls"
         },
         {
-          "about": "Create an empty environment",
+          "about": "Create an environment, empty or as a copy of another",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -2607,14 +2607,81 @@
               "value_names": [
                 "TEXT"
               ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Start with this environment's variables, secrets, connections, agents and GitHub repositories. Later changes to either stay separate",
+              "id": "copy_from",
+              "last": false,
+              "long": "copy-from",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
             }
           ],
-          "long_about": "Create an empty environment\n\nFill it with `isles env set --environment NAME ...`. An existing environment stays unchanged.",
+          "long_about": "Create an environment, empty or as a copy of another\n\nFill it with `isles env set --environment NAME ...`. An existing environment stays unchanged, and copying to one fails.",
           "name": "new",
           "path": "isles environment new",
           "subcommand_required": false,
           "subcommands": [],
           "usage": "isles environment new [OPTIONS] <NAME>"
+        },
+        {
+          "about": "Rename an environment",
+          "after_long_help": null,
+          "aliases": [],
+          "args": [
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NAME"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": null,
+              "id": "new_name",
+              "last": false,
+              "long": null,
+              "long_help": null,
+              "multiple": false,
+              "positional": true,
+              "possible_values": [],
+              "required": true,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "NEW_NAME"
+              ]
+            }
+          ],
+          "long_about": "Rename an environment\n\nIts sandboxes, snapshots and API keys follow. Code that uses the old name has to change.",
+          "name": "rename",
+          "path": "isles environment rename",
+          "subcommand_required": false,
+          "subcommands": [],
+          "usage": "isles environment rename <NAME> <NEW_NAME>"
         },
         {
           "about": "Remove environments and their contents",

@@ -52,11 +52,11 @@ enum Command {
         /// Put it to sleep after this many idle seconds. It wakes on next use.
         #[arg(long, value_name = "SECONDS")]
         idle: Option<u32>,
-        /// Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8.
+        /// Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8. The default
+        /// is 1, and 2 is recommended for coding agents.
         #[arg(long, value_name = "UNITS", value_parser = sandbox_size)]
         size: Option<u32>,
-        /// Create the sandbox in this environment. Its variables and secrets
-        /// override the default environment's.
+        /// Create the sandbox in this environment instead of the default one.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
