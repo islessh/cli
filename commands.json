@@ -2969,7 +2969,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "HTTPS URL of an MCP server. Choose agents with `connection attach --agent`",
+              "help": "The full HTTPS URL of an MCP server. Choose which agents can use it with `isles connection attach --agent`",
               "id": "mcp",
               "last": false,
               "long": "mcp",
@@ -3387,7 +3387,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Replace the agents configured for this MCP server here. Repeat for each agent",
+              "help": "A coding agent that can use this MCP server in the environment. Replaces the current selection. Repeatable",
               "id": "agents",
               "last": false,
               "long": "agent",
@@ -3418,7 +3418,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Clear the MCP server's agent selection without detaching it",
+              "help": "Turn the MCP server off for every agent without detaching it",
               "id": "clear_agents",
               "last": false,
               "long": "clear-agents",

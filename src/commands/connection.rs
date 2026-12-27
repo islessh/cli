@@ -43,7 +43,8 @@ pub enum Command {
         /// connection's address and `{token}` for the sandbox's token. Repeatable.
         #[arg(long = "var", value_name = "NAME=VALUE")]
         variables: Vec<String>,
-        /// HTTPS URL of an MCP server. Choose agents with `connection attach --agent`.
+        /// The full HTTPS URL of an MCP server. Choose which agents can use it with
+        /// `isles connection attach --agent`.
         #[arg(long, value_name = "URL")]
         mcp: Option<String>,
         /// Do not attach it to the default environment. No sandbox can use it
@@ -86,10 +87,11 @@ pub enum Command {
     /// Its sandboxes can use the connection from their next start.
     Attach {
         name: String,
-        /// Replace the agents configured for this MCP server here. Repeat for each agent.
+        /// A coding agent that can use this MCP server in the environment. Replaces
+        /// the current selection. Repeatable.
         #[arg(long = "agent", value_name = "AGENT", value_parser = ["claude-code", "codex", "opencode"])]
         agents: Vec<String>,
-        /// Clear the MCP server's agent selection without detaching it.
+        /// Turn the MCP server off for every agent without detaching it.
         #[arg(long, conflicts_with = "agents")]
         clear_agents: bool,
         /// Use this environment instead of the default one.
