@@ -8,42 +8,44 @@ use crate::api::Api;
 pub enum Command {
     /// List agents
     ///
-    /// Shows each agent's connection and the connection kinds it supports.
+    /// Shows each agent's connection and model, and the presets it can use.
     Ls {
-        /// The environment, instead of the default one.
+        /// Use this environment instead of the default one.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
-    /// Run an agent on a connection
+    /// Turn on an agent with a connection as its login
     ///
-    /// `isles agent use codex chatgpt`. Without --environment, also adds the
-    /// connection to the default environment when it is missing there.
+    /// Such as `isles agent use codex chatgpt`. Without --environment, this also
+    /// attaches the connection to the default environment. Sandboxes get the
+    /// change at their next start.
     Use {
         agent: String,
         connection: String,
-        /// The model it starts with, instead of the connection's default.
+        /// The model to use. Without it, the model stays the same, unless the new
+        /// connection has another preset.
         #[arg(long)]
         model: Option<String>,
-        /// The environment, instead of the default one.
+        /// Use this environment instead of the default one.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
-    /// Change the model an agent starts with
+    /// Change the model an agent uses
     ///
-    /// `-` restores the default.
+    /// Use `-` for the default model. Sandboxes get the change at their next start.
     Model {
         agent: String,
         model: String,
-        /// The environment, instead of the default one.
+        /// Use this environment instead of the default one.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
-    /// Take an agent off its connection
+    /// Turn off an agent
     ///
-    /// The connection stays in the environments that list it.
+    /// The connection it used stays attached to its environments.
     Clear {
         agent: String,
-        /// The environment, instead of the default one.
+        /// Use this environment instead of the default one.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },

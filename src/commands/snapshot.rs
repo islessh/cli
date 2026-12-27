@@ -5,16 +5,16 @@ use crate::api::Api;
 
 #[derive(Subcommand)]
 pub enum Command {
-    /// Save a sandbox as it is now
+    /// Save a sandbox as a snapshot
     ///
-    /// Saves its disk, and its memory if it is running. Inside a sandbox,
-    /// omit the name to save that sandbox.
+    /// Saves the disk, and the memory if the sandbox is running or, usually, if it
+    /// is sleeping. Prints the snapshot's ID. Inside a sandbox, NAME is optional.
     New { name: Option<String> },
     /// List snapshots
     Ls,
     /// Remove a snapshot
     ///
-    /// Sandboxes created from it are unaffected.
+    /// Sandboxes created from it are not affected.
     Rm { id: String },
 }
 

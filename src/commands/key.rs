@@ -8,12 +8,12 @@ use crate::api::Api;
 pub enum Command {
     /// Create an API key
     ///
-    /// Prints the key once. It cannot have more permissions than the key that
-    /// creates it.
+    /// Prints the key, which Isles never shows again. It cannot have more
+    /// permissions than the key you create it with.
     Create {
         name: String,
         /// A permission, such as sandboxes:use. Repeatable, or comma-separated.
-        /// Within an area, manage includes use and read, and use includes read.
+        /// In each area, manage includes use and read, and use includes read.
         #[arg(
             short = 'p',
             long = "permission",
@@ -22,19 +22,21 @@ pub enum Command {
             value_delimiter = ','
         )]
         permissions: Vec<String>,
-        /// Limit it to this sandbox. Repeatable. Without any, it covers every sandbox.
+        /// Limit the key to this sandbox. Repeatable. By default, it can use every
+        /// sandbox.
         #[arg(long = "sandbox", value_name = "NAME")]
         sandboxes: Vec<String>,
-        /// Limit it to this environment. Repeatable.
+        /// Limit the key to this environment and its sandboxes. Repeatable. By
+        /// default, it can use every environment.
         #[arg(long = "environment", value_name = "NAME")]
         environments: Vec<String>,
-        /// Expiry time in RFC 3339: 2027-01-31T00:00:00Z. Without it, the key never expires.
+        /// When the key expires, such as 2027-01-31T00:00:00Z. By default, never.
         #[arg(long, value_name = "TIME")]
         expires: Option<String>,
     },
     /// List API keys
     ///
-    /// Shows each key's permissions.
+    /// Shows each key's permissions, limits and expiry, not the key itself.
     Ls,
     /// Revoke an API key
     ///

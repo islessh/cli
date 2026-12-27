@@ -10,21 +10,21 @@ use crate::ssh_setup;
 
 #[derive(Subcommand)]
 pub enum KeyCommand {
-    /// Let a public key log in to every sandbox in the organization
+    /// Add an SSH key that can log in to all your organization's sandboxes
     ///
-    /// Without a file, uses the first of ~/.ssh/id_ed25519.pub, id_ecdsa.pub
-    /// and id_rsa.pub that exists.
+    /// FILE is a public key. Without it, adds the first of id_ed25519.pub,
+    /// id_ecdsa.pub and id_rsa.pub that exists in ~/.ssh.
     Add {
         file: Option<PathBuf>,
         /// Name for the key. Defaults to the key's comment.
         #[arg(long)]
         name: Option<String>,
     },
-    /// List the keys that can log in
+    /// List SSH keys
     Ls,
-    /// Remove a key
+    /// Remove an SSH key
     ///
-    /// It stops working at once.
+    /// You can no longer log in with it.
     Rm { id: String },
 }
 

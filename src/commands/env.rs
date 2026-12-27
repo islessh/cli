@@ -13,17 +13,17 @@ pub enum Command {
     ///
     /// Secret values are never shown.
     Ls {
-        /// List this sandbox's own variables and secrets, not its environment's.
+        /// List what is set on this sandbox, not what it gets from its environment.
         #[arg(short, long, value_name = "NAME")]
         sandbox: Option<String>,
-        /// List this environment's instead of the default environment's.
+        /// List this environment instead of the default one.
         #[arg(long, value_name = "NAME", conflicts_with = "sandbox")]
         environment: Option<String>,
     },
     /// Set variables and secrets
     ///
-    /// `isles env set KEY=VALUE ...`. A lone `KEY` takes its value from stdin,
-    /// which keeps a secret out of the shell's history.
+    /// Pass each as KEY=VALUE. For a KEY without a value, the value is read from
+    /// stdin, which keeps a secret out of your shell history.
     Set {
         /// Set them on this sandbox only.
         #[arg(short, long, value_name = "NAME")]
@@ -31,7 +31,7 @@ pub enum Command {
         /// Set them in this environment instead of the default one.
         #[arg(long, value_name = "NAME", conflicts_with = "sandbox")]
         environment: Option<String>,
-        /// Store them as secrets: their values cannot be read back.
+        /// Store them as secrets. Isles never shows their values again.
         #[arg(long)]
         secret: bool,
         #[arg(required = true, value_name = "KEY[=VALUE]")]
@@ -148,44 +148,45 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
 pub enum EnvironmentCommand {
     /// List environments
     ///
-    /// Shows the current version of each and how many sandboxes use it.
+    /// Shows each one's current version and how many sandboxes were created in it.
     Ls,
     /// Create an environment, empty or as a copy of another
     ///
-    /// Fill it with `isles env set --environment NAME ...`. An existing
-    /// environment stays unchanged, and copying to one fails.
+    /// Then set variables with `isles env set --environment NAME KEY=VALUE`. If the
+    /// environment exists, only its description changes, and --copy-from fails.
     New {
         name: String,
-        /// What it is for.
+        /// A description of the environment, up to 200 characters.
         #[arg(long, value_name = "TEXT")]
         description: Option<String>,
         /// Start with this environment's variables, secrets, connections, agents
-        /// and GitHub repositories. Later changes to either stay separate.
+        /// and GitHub repositories. Later changes to one do not affect the other.
         #[arg(long, value_name = "NAME")]
         copy_from: Option<String>,
     },
     /// Rename an environment
     ///
-    /// Its sandboxes, snapshots and API keys follow. Code that uses the old
-    /// name has to change.
+    /// Its sandboxes and snapshots stay with it, and API keys limited to it keep
+    /// working. Update any code that uses the old name.
     Rename { name: String, new_name: String },
-    /// Remove environments and their contents
+    /// Remove environments with their variables and secrets
     ///
-    /// Fails while sandboxes created in one of them exist.
+    /// Fails if a sandbox created in the environment still exists.
     Rm {
         #[arg(required = true)]
         names: Vec<String>,
     },
     /// List an environment's versions
     ///
-    /// Newest first, with the changes in each.
+    /// Shows the newest 50, with the names changed in each: `+` for added, `~` for
+    /// changed and `-` for removed.
     Versions {
         #[arg(default_value = "default")]
         name: String,
     },
     /// Show what changed between two versions of an environment
     ///
-    /// Without TO, compares with the newest version.
+    /// Without TO, compares with the newest version. Never shows values.
     Diff {
         name: String,
         from: u32,

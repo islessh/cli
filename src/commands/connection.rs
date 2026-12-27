@@ -11,61 +11,64 @@ use crate::api::Api;
 pub enum Command {
     /// List connections
     ///
-    /// Shows the environments that include each connection and the address
-    /// sandboxes reach it at.
+    /// Shows the environments each connection is attached to, and the address
+    /// that sandboxes send requests to.
     Ls,
     /// List connection presets
     ///
-    /// A preset is a provider that needs only a key to create a connection.
+    /// A preset has a provider's settings, so you only need a key to connect it.
     Presets,
     /// Create a connection
     ///
-    /// `isles connection add claude --preset anthropic <key`. Reads the key
-    /// from stdin. Isles never shows it again.
+    /// Reads the key from stdin: `isles connection add claude --preset anthropic
+    /// < key.txt`. Isles never shows the key again. Also attaches the connection
+    /// to the default environment.
     Add {
         name: String,
-        /// One of `isles connection presets`, or `custom` with --host,
-        /// --header and --var.
+        /// A name from `isles connection presets`, or `custom` to set --host,
+        /// --header, --format and --var yourself.
         #[arg(long, default_value = "custom")]
         preset: String,
-        /// A host to send the key to, instead of the preset's. Repeatable.
+        /// A host that Isles may send the key to, such as `api.example.com`.
+        /// Replaces the preset's hosts. Repeatable.
         #[arg(long = "host", value_name = "HOST")]
         hosts: Vec<String>,
         /// The request header that carries the key.
         #[arg(long)]
         header: Option<String>,
-        /// The header's value, with `{secret}` where the key goes: `Bearer {secret}`.
+        /// The header's value, with `{secret}` for the key, such as `Bearer {secret}`.
         #[arg(long)]
         format: Option<String>,
-        /// A variable to set in the sandbox, with `{url}` for the connection's
-        /// address and `{token}` for the sandbox's token. Repeatable.
+        /// An environment variable that sandboxes get. `{url}` stands for the
+        /// connection's address and `{token}` for the sandbox's token. Repeatable.
         #[arg(long = "var", value_name = "NAME=VALUE")]
         variables: Vec<String>,
-        /// The connection is an MCP server at this path on the first host:
-        /// `--mcp /mcp`. Every agent that runs on a connection gets it.
+        /// The path of an MCP server on the first host, such as `/mcp`. Agents get
+        /// the server in every environment this connection is attached to.
         #[arg(long, value_name = "PATH")]
         mcp: Option<String>,
-        /// Do not add it to the default environment: no sandbox can use it
-        /// until an environment includes it.
+        /// Do not attach it to the default environment. No sandbox can use it
+        /// until you attach it to one.
         #[arg(long)]
         detached: bool,
     },
     /// Create a connection by signing in to a subscription
     ///
-    /// `chatgpt` prints a page to open and a code to enter there. `claude`
-    /// reads the token from `claude setup-token` on stdin.
+    /// For `chatgpt`, open the page it prints and enter the code. For `claude`,
+    /// run `claude setup-token` and pass the token it prints on stdin. To use the
+    /// connection, turn on an agent with `isles agent use`.
     SignIn {
         /// `claude` or `chatgpt`.
         provider: String,
-        /// Name for the connection. Defaults to the provider. Signing in again
-        /// under an existing name renews its tokens.
+        /// Name for the connection. Defaults to the provider. To renew a sign-in,
+        /// use the name of its connection.
         #[arg(long)]
         name: Option<String>,
     },
     /// Connect GitHub repositories
     ///
-    /// Uses an installation of the Isles GitHub App. Sandboxes can clone and
-    /// push to the repositories the connection covers.
+    /// Install the Isles GitHub App, then choose which repositories sandboxes can
+    /// use. Attach the connection to an environment to give its sandboxes access.
     Github {
         #[command(subcommand)]
         command: Github,
@@ -74,31 +77,33 @@ pub enum Command {
     Rotate { name: String },
     /// Block every request through a connection
     ///
-    /// Keeps the connection. `unblock` lets requests through again.
+    /// The connection stays attached. To allow requests again, use
+    /// `isles connection unblock`.
     Block { name: String },
-    /// Let requests through a blocked connection again
+    /// Allow requests through a blocked connection again
     Unblock { name: String },
-    /// Add a connection to an environment
+    /// Attach a connection to an environment
     ///
-    /// Uses the default environment unless --environment is set. Its sandboxes
-    /// can use the connection from their next start.
+    /// Its sandboxes can use the connection from their next start.
     Attach {
         name: String,
-        /// The environment, instead of the default one.
+        /// Use this environment instead of the default one.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
-    /// Remove a connection from an environment
+    /// Detach a connection from an environment
     ///
-    /// Uses the default environment unless --environment is set. Sandboxes lose
-    /// the connection at once.
+    /// Its sandboxes lose access immediately. Agents that use the connection there
+    /// are turned off.
     Detach {
         name: String,
-        /// The environment, instead of the default one.
+        /// Use this environment instead of the default one.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
     /// Remove connections and their keys
+    ///
+    /// Sandboxes lose access immediately.
     Rm {
         #[arg(required = true)]
         names: Vec<String>,
@@ -107,32 +112,35 @@ pub enum Command {
 
 #[derive(Subcommand)]
 pub enum Github {
-    /// Print the link to install the App
+    /// Print the link to install the GitHub App
     ///
-    /// Also prints the state to pass to `finish`.
+    /// Also prints the command to run next, with a state that works for an hour.
     Install {
         /// Name for the connection.
         #[arg(long, default_value = "github")]
         name: String,
     },
-    /// Create the connection from an installation
+    /// Create the connection after you install the GitHub App
     ///
-    /// Takes the installation ID and code from GitHub, and the state from
-    /// `install`.
+    /// GitHub gives you the installation ID and the code. The state is from
+    /// `isles connection github install`.
     Finish {
         installation_id: u64,
         code: String,
         state: String,
     },
-    /// List the repositories the installation can reach
+    /// List the repositories you can choose from
     Repos { name: String },
-    /// Set the repositories the connection covers
+    /// Choose the repositories sandboxes can use
     ///
-    /// Each as owner/name. With none, no sandbox gets the connection.
+    /// Write each as owner/name. The list replaces the one before. Without any,
+    /// no sandbox can use the connection.
     Cover {
         name: String,
         repositories: Vec<String>,
-        /// Narrow what its token may do: `--permission contents=read`. Repeatable.
+        /// A GitHub permission to give, such as `contents=read` or
+        /// `pull_requests=write`. Replaces the ones before. If you never set any,
+        /// the token gets all of the App's permissions. Repeatable.
         #[arg(long = "permission", value_name = "NAME=LEVEL")]
         permissions: Vec<String>,
     },

@@ -16,7 +16,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Read an API key from stdin",
+          "help": "Read an API key from stdin instead of opening the browser",
           "id": "key",
           "last": false,
           "long": "key",
@@ -75,7 +75,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Return the existing sandbox if it already exists",
+          "help": "If you already have this sandbox, use it as it is. Starts it if it is stopped",
           "id": "ensure",
           "last": false,
           "long": "ensure",
@@ -109,7 +109,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Put it to sleep after this many idle seconds. It wakes on next use",
+          "help": "Go to sleep after this many seconds without use. 0 means never. The default is 1800",
           "id": "idle",
           "last": false,
           "long": "idle",
@@ -127,7 +127,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8. The default is 1, and 2 is recommended for coding agents",
+          "help": "Size in units: 1, 2, 4 or 8. 1 unit is 2 vCPUs and 4 GiB of memory. The default is 1. Use 2 for coding agents",
           "id": "size",
           "last": false,
           "long": "size",
@@ -161,7 +161,7 @@
           ]
         }
       ],
-      "long_about": "Create a sandbox\n\nA name must be available unless --ensure is given.",
+      "long_about": "Create a sandbox\n\nPrints the name. Fails if the name is in use, unless you pass --ensure. Without NAME, Isles picks one.",
       "name": "new",
       "path": "isles new",
       "subcommand_required": false,
@@ -169,7 +169,7 @@
       "usage": "isles new [OPTIONS] [NAME]"
     },
     {
-      "about": "Set the idle time before sleep",
+      "about": "Set how long a sandbox stays running without use",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -210,7 +210,7 @@
           ]
         }
       ],
-      "long_about": "Set the idle time before sleep\n\nIdle seconds before the sandbox sleeps. 0 means never.",
+      "long_about": "Set how long a sandbox stays running without use\n\nAfter SECONDS without use, it goes to sleep. 0 means never. The most is 604800, which is 7 days.",
       "name": "idle",
       "path": "isles idle",
       "subcommand_required": false,
@@ -243,7 +243,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8",
+          "help": "Size in units: 1, 2, 4 or 8. 1 unit is 2 vCPUs and 4 GiB of memory",
           "id": "size",
           "last": false,
           "long": null,
@@ -261,7 +261,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Allow Isles to stop, resize and restart the sandbox. Ends running processes",
+          "help": "Stop, resize and start the sandbox. This ends its processes",
           "id": "restart",
           "last": false,
           "long": "restart",
@@ -275,7 +275,7 @@
           "value_names": []
         }
       ],
-      "long_about": "Change a sandbox's CPU and memory\n\nA stopped sandbox stays stopped. To resize a running or sleeping sandbox, save your work first and pass --restart. Files on disk are preserved.",
+      "long_about": "Change a sandbox's CPU and memory\n\nA stopped sandbox stays stopped. To resize a running or sleeping one, save your work and pass --restart. Files on disk are kept.",
       "name": "resize",
       "path": "isles resize",
       "subcommand_required": false,
@@ -295,7 +295,7 @@
       "usage": "isles ls"
     },
     {
-      "about": "Remove sandboxes",
+      "about": "Remove sandboxes and their files",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -318,7 +318,7 @@
           ]
         }
       ],
-      "long_about": null,
+      "long_about": "Remove sandboxes and their files\n\nSnapshots of them are kept.",
       "name": "rm",
       "path": "isles rm",
       "subcommand_required": false,
@@ -349,7 +349,7 @@
           ]
         }
       ],
-      "long_about": "Stop a sandbox\n\nEnds running processes and keeps files. Omit the name inside the sandbox.",
+      "long_about": "Stop a sandbox\n\nEnds its processes and keeps its files. It stays off until you start it. Inside a sandbox, NAME is optional.",
       "name": "stop",
       "path": "isles stop",
       "subcommand_required": false,
@@ -380,7 +380,7 @@
           ]
         }
       ],
-      "long_about": "Put a sandbox to sleep\n\nIt wakes on next use. Inside a sandbox, NAME is optional.",
+      "long_about": "Put a sandbox to sleep\n\nIt wakes the next time you use it. Inside a sandbox, NAME is optional.",
       "name": "sleep",
       "path": "isles sleep",
       "subcommand_required": false,
@@ -392,7 +392,7 @@
       "after_long_help": null,
       "aliases": [],
       "args": [],
-      "long_about": "Show the organization and API key in use\n\nInside a sandbox, shows the sandbox instead.",
+      "long_about": "Show the organization and API key in use\n\nInside a sandbox, shows that sandbox's details instead.",
       "name": "whoami",
       "path": "isles whoami",
       "subcommand_required": false,
@@ -400,7 +400,7 @@
       "usage": "isles whoami"
     },
     {
-      "about": "Boot a stopped sandbox or wake a sleeping one",
+      "about": "Start a stopped sandbox or wake a sleeping one",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -456,7 +456,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Names for the copies. Without names, Isles generates them",
+          "help": "Names for the copies. Without any, Isles picks them",
           "id": "names",
           "last": false,
           "long": null,
@@ -476,7 +476,7 @@
             "1"
           ],
           "env": null,
-          "help": "How many copies to make when no names are given",
+          "help": "How many copies to make if you pass no names, up to 64",
           "id": "count",
           "last": false,
           "long": "count",
@@ -492,7 +492,7 @@
           ]
         }
       ],
-      "long_about": "Copy a running or sleeping sandbox\n\nCopies its memory too. The original keeps running.",
+      "long_about": "Copy a running or sleeping sandbox\n\nThe copies have the same files, memory and processes. The original keeps running. Prints the names of the copies.",
       "name": "fork",
       "path": "isles fork",
       "subcommand_required": false,
@@ -500,7 +500,7 @@
       "usage": "isles fork [OPTIONS] <NAME> [NAMES]..."
     },
     {
-      "about": "Drive a sandbox's desktop",
+      "about": "Control a sandbox's desktop",
       "after_long_help": null,
       "aliases": [],
       "args": [],
@@ -559,7 +559,7 @@
           "usage": "isles desktop screenshot <NAME> [FILE]"
         },
         {
-          "about": "Print a link that shows the desktop in a browser",
+          "about": "Print a link to use the desktop in a browser",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -584,7 +584,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Start with the statistics overlay showing",
+              "help": "Show streaming statistics on the page",
               "id": "debug",
               "last": false,
               "long": "debug",
@@ -598,7 +598,7 @@
               "value_names": []
             }
           ],
-          "long_about": "Print a link that shows the desktop in a browser\n\nThe page takes pointer, keyboard and clipboard input. Anyone with the link controls the sandbox until the link expires, in an hour.",
+          "long_about": "Print a link to use the desktop in a browser\n\nYour mouse, keyboard and clipboard work on the page. The link expires after an hour. Until then, anyone who has it can control the sandbox.",
           "name": "open",
           "path": "isles desktop open",
           "subcommand_required": false,
@@ -701,7 +701,7 @@
               "value_names": []
             }
           ],
-          "long_about": "Click at a position\n\nX and Y are desktop pixels from the top left.",
+          "long_about": "Click at a position\n\nX and Y are in pixels from the top left corner of the desktop.",
           "name": "click",
           "path": "isles desktop click",
           "subcommand_required": false,
@@ -799,7 +799,7 @@
               ]
             }
           ],
-          "long_about": "Press a key or a combination\n\n`enter` or `ctrl+shift+t`.",
+          "long_about": "Press a key or a combination\n\nSuch as `enter` or `ctrl+shift+t`.",
           "name": "key",
           "path": "isles desktop key",
           "subcommand_required": false,
@@ -848,7 +848,7 @@
               ]
             }
           ],
-          "long_about": "Print the text on the sandbox's clipboard\n\nWith TEXT, replace it instead.",
+          "long_about": "Print the text on the sandbox's clipboard\n\nWith TEXT, puts that on the clipboard instead.",
           "name": "clipboard",
           "path": "isles desktop clipboard",
           "subcommand_required": false,
@@ -856,7 +856,7 @@
           "usage": "isles desktop clipboard <NAME> [TEXT]"
         },
         {
-          "about": "Scroll the wheel by notches",
+          "about": "Scroll the mouse wheel",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -897,7 +897,7 @@
               ]
             }
           ],
-          "long_about": "Scroll the wheel by notches\n\nNegative numbers scroll up.",
+          "long_about": "Scroll the mouse wheel\n\nNOTCHES is how far to scroll down. Negative numbers scroll up.",
           "name": "scroll",
           "path": "isles desktop scroll",
           "subcommand_required": false,
@@ -905,7 +905,7 @@
           "usage": "isles desktop scroll <NAME> <NOTCHES>"
         },
         {
-          "about": "Record the desktop stream to an IVF file",
+          "about": "Record a video of the desktop",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -950,7 +950,7 @@
                 "5"
               ],
               "env": null,
-              "help": "How long to record",
+              "help": "How many seconds to record",
               "id": "seconds",
               "last": false,
               "long": "seconds",
@@ -966,7 +966,7 @@
               ]
             }
           ],
-          "long_about": "Record the desktop stream to an IVF file\n\nThe stream is AV1, as a viewer receives it.",
+          "long_about": "Record a video of the desktop\n\nSaves AV1 video to FILE in the IVF format.",
           "name": "record",
           "path": "isles desktop record",
           "subcommand_required": false,
@@ -981,13 +981,13 @@
       "after_long_help": null,
       "aliases": [],
       "args": [],
-      "long_about": "Manage snapshots\n\nInside a sandbox, `isles snapshot` with no subcommand saves that sandbox.",
+      "long_about": "Manage snapshots\n\nInside a sandbox, `isles snapshot` without a subcommand saves that sandbox.",
       "name": "snapshot",
       "path": "isles snapshot",
       "subcommand_required": false,
       "subcommands": [
         {
-          "about": "Save a sandbox as it is now",
+          "about": "Save a sandbox as a snapshot",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -1010,7 +1010,7 @@
               ]
             }
           ],
-          "long_about": "Save a sandbox as it is now\n\nSaves its disk, and its memory if it is running. Inside a sandbox, omit the name to save that sandbox.",
+          "long_about": "Save a sandbox as a snapshot\n\nSaves the disk, and the memory if the sandbox is running or, usually, if it is sleeping. Prints the snapshot's ID. Inside a sandbox, NAME is optional.",
           "name": "new",
           "path": "isles snapshot new",
           "subcommand_required": false,
@@ -1053,7 +1053,7 @@
               ]
             }
           ],
-          "long_about": "Remove a snapshot\n\nSandboxes created from it are unaffected.",
+          "long_about": "Remove a snapshot\n\nSandboxes created from it are not affected.",
           "name": "rm",
           "path": "isles snapshot rm",
           "subcommand_required": false,
@@ -1064,14 +1064,14 @@
       "usage": "isles snapshot [COMMAND]"
     },
     {
-      "about": "Show usage against limits",
+      "about": "Show usage and limits",
       "after_long_help": null,
       "aliases": [],
       "args": [
         {
           "defaults": [],
           "env": null,
-          "help": "Show running time by day and by sandbox for the last N days, up to today (UTC). N defaults to 30",
+          "help": "Show running time, snapshot storage and estimated cost for each of the last N days (UTC), and running time by sandbox. N defaults to 30",
           "id": "days",
           "last": false,
           "long": "days",
@@ -1102,7 +1102,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Show the newest N ledger entries. N defaults to 20",
+          "help": "Show the newest N payments and charges. N defaults to 20",
           "id": "ledger",
           "last": false,
           "long": "ledger",
@@ -1120,7 +1120,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Cap spend per calendar month (UTC), in dollars, or `off`",
+          "help": "Set the most to spend in a calendar month (UTC), in dollars, or `off`",
           "id": "cap",
           "last": false,
           "long": "cap",
@@ -1138,7 +1138,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "With --cap: cap this sandbox's running cost instead of the organization's spend",
+          "help": "With --cap: cap what this sandbox costs to run, not the organization's spend",
           "id": "sandbox",
           "last": false,
           "long": "sandbox",
@@ -1156,7 +1156,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Charge the card on file ADD dollars when the balance falls below BELOW, or `off`",
+          "help": "Charge the saved card ADD dollars when the balance falls below BELOW dollars, such as `5:20`, or `off`",
           "id": "auto_top_up",
           "last": false,
           "long": "auto-top-up",
@@ -1205,7 +1205,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "`open`, `deny` or `allow`",
+          "help": "`open` allows everything, `deny` blocks everything, and `allow` allows only what you list with --domain and --cidr",
           "id": "mode",
           "last": false,
           "long": null,
@@ -1223,7 +1223,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "With allow: an address range that stays reachable. Repeatable",
+          "help": "With allow: an IPv4 address or range to allow, such as `203.0.113.0/24`. Repeatable",
           "id": "cidrs",
           "last": false,
           "long": "cidr",
@@ -1241,7 +1241,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "With allow: a domain that stays reachable, with its subdomains. Repeatable",
+          "help": "With allow: a domain to allow. `example.com` does not include its subdomains. `*.example.com` allows only those. Repeatable",
           "id": "domains",
           "last": false,
           "long": "domain",
@@ -1257,7 +1257,7 @@
           ]
         }
       ],
-      "long_about": null,
+      "long_about": "Set outbound network access\n\nThe change applies immediately. Connections made with `isles connection` work in every mode.",
       "name": "egress",
       "path": "isles egress",
       "subcommand_required": false,
@@ -1288,7 +1288,7 @@
           ]
         }
       ],
-      "long_about": "Print a port's HTTPS address\n\nUntil `isles expose` opens the port, the address carries the sandbox's token. Inside a sandbox, NAME and PORT are optional.",
+      "long_about": "Print a port's HTTPS address\n\nIf the port is private, the address includes a token, so keep it secret. Inside a sandbox, NAME is optional, and without PORT this prints the sandbox's hostname.",
       "name": "url",
       "path": "isles url",
       "subcommand_required": false,
@@ -1296,7 +1296,7 @@
       "usage": "isles url [[NAME] PORT]..."
     },
     {
-      "about": "Open a port to the public",
+      "about": "Make a port public",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -1321,7 +1321,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "For services that are not HTTP: a database, a game server, a VPN",
+          "help": "Accept TCP and UDP instead of HTTPS, such as for a database, a game server or a VPN",
           "id": "raw",
           "last": false,
           "long": "raw",
@@ -1337,7 +1337,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Close the port",
+          "help": "Make the port private again",
           "id": "close",
           "last": false,
           "long": "close",
@@ -1351,7 +1351,7 @@
           "value_names": []
         }
       ],
-      "long_about": "Open a port to the public\n\nHTTPS by default, raw TCP and UDP with --raw. Inside a sandbox, NAME is optional.",
+      "long_about": "Make a port public\n\nPrints the address. Anyone who has it can then open the port without a token. Inside a sandbox, NAME is optional.",
       "name": "expose",
       "path": "isles expose",
       "subcommand_required": false,
@@ -1359,7 +1359,7 @@
       "usage": "isles expose [OPTIONS] <[NAME] PORT>..."
     },
     {
-      "about": "List open ports",
+      "about": "List public ports and their addresses",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -1382,7 +1382,7 @@
           ]
         }
       ],
-      "long_about": "List open ports\n\nInside a sandbox, NAME is optional.",
+      "long_about": "List public ports and their addresses\n\nInside a sandbox, NAME is optional.",
       "name": "ports",
       "path": "isles ports",
       "subcommand_required": false,
@@ -1469,7 +1469,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Pass this terminal's stdin to the command. With -d, keep stdin open for `isles send`",
+          "help": "Pass stdin to the command. With -d, keep its stdin open for `isles send`",
           "id": "stdin",
           "last": false,
           "long": "stdin",
@@ -1501,7 +1501,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Fail if the sandbox is sleeping",
+          "help": "Fail if the sandbox is sleeping, instead of waking it",
           "id": "no_wake",
           "last": false,
           "long": "no-wake",
@@ -1533,7 +1533,7 @@
           ]
         }
       ],
-      "long_about": "Run a command\n\nWakes the sandbox if it is sleeping.",
+      "long_about": "Run a command\n\nRuns one program without a shell, and exits with its exit code. For pipes or `&&`, run `sh -c '...'`. Wakes the sandbox if it is sleeping.",
       "name": "exec",
       "path": "isles exec",
       "subcommand_required": false,
@@ -1541,7 +1541,7 @@
       "usage": "isles exec [OPTIONS] <NAME> <COMMAND>..."
     },
     {
-      "about": "Follow a background process",
+      "about": "Follow the output of a background process",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -1584,7 +1584,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Send this terminal's input. End of input detaches and leaves stdin open",
+          "help": "Send your input to the process. When the input ends, stop following and leave the process's stdin open",
           "id": "stdin",
           "last": false,
           "long": "stdin",
@@ -1618,7 +1618,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Print the buffered output and exit",
+          "help": "Print the output kept so far and exit",
           "id": "no_follow",
           "last": false,
           "long": "no-follow",
@@ -1634,7 +1634,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Send Ctrl+C to the process",
+          "help": "Make Ctrl+C interrupt the process, instead of leaving it running",
           "id": "forward_signals",
           "last": false,
           "long": "forward-signals",
@@ -1650,7 +1650,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Fail if the sandbox is sleeping",
+          "help": "Fail if the sandbox is sleeping, instead of waking it",
           "id": "no_wake",
           "last": false,
           "long": "no-wake",
@@ -1664,7 +1664,7 @@
           "value_names": []
         }
       ],
-      "long_about": "Follow a background process\n\nCtrl+C detaches, and the process keeps running. Wakes the sandbox if it is sleeping.",
+      "long_about": "Follow the output of a background process\n\nPROCESS is the process ID from `isles ps`. Ctrl+C stops following, and the process keeps running. Wakes the sandbox if it is sleeping.",
       "name": "attach",
       "path": "isles attach",
       "subcommand_required": false,
@@ -1672,7 +1672,7 @@
       "usage": "isles attach [OPTIONS] <NAME> <PROCESS>"
     },
     {
-      "about": "List processes started with exec",
+      "about": "List processes started with `isles exec` or the SDK",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -1711,7 +1711,7 @@
           "value_names": []
         }
       ],
-      "long_about": "List processes started with exec\n\nID is the isles process ID that attach, send and kill take. PID is the Linux PID.",
+      "long_about": "List processes started with `isles exec` or the SDK\n\nUse the ID column with `isles attach`, `send` and `kill`. PID is the process's Linux PID.",
       "name": "ps",
       "path": "isles ps",
       "subcommand_required": false,
@@ -1719,7 +1719,7 @@
       "usage": "isles ps [OPTIONS] <NAME>"
     },
     {
-      "about": "Signal a process started with exec",
+      "about": "Stop a process or send it another signal",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -1780,7 +1780,7 @@
           ]
         }
       ],
-      "long_about": "Signal a process started with exec\n\nPROCESS is the isles process ID from `ps`, not the Linux PID.",
+      "long_about": "Stop a process or send it another signal\n\nPROCESS is the process ID from `isles ps`, not the Linux PID.",
       "name": "kill",
       "path": "isles kill",
       "subcommand_required": false,
@@ -1788,7 +1788,7 @@
       "usage": "isles kill [OPTIONS] <NAME> <PROCESS>"
     },
     {
-      "about": "Send a line to a process's stdin",
+      "about": "Send a line to a background process",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -1879,7 +1879,7 @@
           "value_names": []
         }
       ],
-      "long_about": null,
+      "long_about": "Send a line to a background process\n\nStart the process with `isles exec -d -i`, which keeps its stdin open.",
       "name": "send",
       "path": "isles send",
       "subcommand_required": false,
@@ -1887,7 +1887,7 @@
       "usage": "isles send [OPTIONS] <NAME> <PROCESS> [TEXT]"
     },
     {
-      "about": "Write a file",
+      "about": "Write a file to a sandbox",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -1948,7 +1948,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Permission bits, like 644",
+          "help": "The file's permissions in octal, such as 644",
           "id": "mode",
           "last": false,
           "long": "mode",
@@ -1964,7 +1964,7 @@
           ]
         }
       ],
-      "long_about": "Write a file\n\nFrom a local file or stdin.",
+      "long_about": "Write a file to a sandbox\n\nCopies the local FILE to PATH in the sandbox. Without FILE, reads stdin.",
       "name": "write",
       "path": "isles write",
       "subcommand_required": false,
@@ -1972,7 +1972,7 @@
       "usage": "isles write [OPTIONS] <NAME> <PATH> [FILE]"
     },
     {
-      "about": "Print a file",
+      "about": "Print a file from a sandbox",
       "after_long_help": null,
       "aliases": [],
       "args": [
@@ -2062,7 +2062,7 @@
           ]
         }
       ],
-      "long_about": "Open a shell over SSH\n\nPasses everything after the name to ssh unchanged. Adds your SSH key to the organization when it has none of yours.",
+      "long_about": "Open a shell over SSH\n\nPasses everything after the name to `ssh`. If the organization has none of your SSH keys, adds one first, and creates one if you have none.",
       "name": "ssh",
       "path": "isles ssh",
       "subcommand_required": false,
@@ -2080,7 +2080,7 @@
       "subcommand_required": true,
       "subcommands": [
         {
-          "about": "Let a public key log in to every sandbox in the organization",
+          "about": "Add an SSH key that can log in to all your organization's sandboxes",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -2121,7 +2121,7 @@
               ]
             }
           ],
-          "long_about": "Let a public key log in to every sandbox in the organization\n\nWithout a file, uses the first of ~/.ssh/id_ed25519.pub, id_ecdsa.pub and id_rsa.pub that exists.",
+          "long_about": "Add an SSH key that can log in to all your organization's sandboxes\n\nFILE is a public key. Without it, adds the first of id_ed25519.pub, id_ecdsa.pub and id_rsa.pub that exists in ~/.ssh.",
           "name": "add",
           "path": "isles ssh-key add",
           "subcommand_required": false,
@@ -2129,7 +2129,7 @@
           "usage": "isles ssh-key add [OPTIONS] [FILE]"
         },
         {
-          "about": "List the keys that can log in",
+          "about": "List SSH keys",
           "after_long_help": null,
           "aliases": [],
           "args": [],
@@ -2141,7 +2141,7 @@
           "usage": "isles ssh-key ls"
         },
         {
-          "about": "Remove a key",
+          "about": "Remove an SSH key",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -2164,7 +2164,7 @@
               ]
             }
           ],
-          "long_about": "Remove a key\n\nIt stops working at once.",
+          "long_about": "Remove an SSH key\n\nYou can no longer log in with it.",
           "name": "rm",
           "path": "isles ssh-key rm",
           "subcommand_required": false,
@@ -2210,7 +2210,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "A permission, such as sandboxes:use. Repeatable, or comma-separated. Within an area, manage includes use and read, and use includes read",
+              "help": "A permission, such as sandboxes:use. Repeatable, or comma-separated. In each area, manage includes use and read, and use includes read",
               "id": "permissions",
               "last": false,
               "long": "permission",
@@ -2228,7 +2228,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Limit it to this sandbox. Repeatable. Without any, it covers every sandbox",
+              "help": "Limit the key to this sandbox. Repeatable. By default, it can use every sandbox",
               "id": "sandboxes",
               "last": false,
               "long": "sandbox",
@@ -2246,7 +2246,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Limit it to this environment. Repeatable",
+              "help": "Limit the key to this environment and its sandboxes. Repeatable. By default, it can use every environment",
               "id": "environments",
               "last": false,
               "long": "environment",
@@ -2264,7 +2264,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Expiry time in RFC 3339: 2027-01-31T00:00:00Z. Without it, the key never expires",
+              "help": "When the key expires, such as 2027-01-31T00:00:00Z. By default, never",
               "id": "expires",
               "last": false,
               "long": "expires",
@@ -2280,7 +2280,7 @@
               ]
             }
           ],
-          "long_about": "Create an API key\n\nPrints the key once. It cannot have more permissions than the key that creates it.",
+          "long_about": "Create an API key\n\nPrints the key, which Isles never shows again. It cannot have more permissions than the key you create it with.",
           "name": "create",
           "path": "isles key create",
           "subcommand_required": false,
@@ -2292,7 +2292,7 @@
           "after_long_help": null,
           "aliases": [],
           "args": [],
-          "long_about": "List API keys\n\nShows each key's permissions.",
+          "long_about": "List API keys\n\nShows each key's permissions, limits and expiry, not the key itself.",
           "name": "ls",
           "path": "isles key ls",
           "subcommand_required": false,
@@ -2338,7 +2338,7 @@
       "after_long_help": null,
       "aliases": [],
       "args": [],
-      "long_about": "Manage variables and secrets\n\nSandboxes get them as environment variables at their next start.",
+      "long_about": "Manage variables and secrets\n\nSandboxes get both as environment variables at their next start.",
       "name": "env",
       "path": "isles env",
       "subcommand_required": true,
@@ -2351,7 +2351,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "List this sandbox's own variables and secrets, not its environment's",
+              "help": "List what is set on this sandbox, not what it gets from its environment",
               "id": "sandbox",
               "last": false,
               "long": "sandbox",
@@ -2369,7 +2369,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "List this environment's instead of the default environment's",
+              "help": "List this environment instead of the default one",
               "id": "environment",
               "last": false,
               "long": "environment",
@@ -2436,7 +2436,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Store them as secrets: their values cannot be read back",
+              "help": "Store them as secrets. Isles never shows their values again",
               "id": "secret",
               "last": false,
               "long": "secret",
@@ -2468,7 +2468,7 @@
               ]
             }
           ],
-          "long_about": "Set variables and secrets\n\n`isles env set KEY=VALUE ...`. A lone `KEY` takes its value from stdin, which keeps a secret out of the shell's history.",
+          "long_about": "Set variables and secrets\n\nPass each as KEY=VALUE. For a KEY without a value, the value is read from stdin, which keeps a secret out of your shell history.",
           "name": "set",
           "path": "isles env set",
           "subcommand_required": false,
@@ -2560,7 +2560,7 @@
           "after_long_help": null,
           "aliases": [],
           "args": [],
-          "long_about": "List environments\n\nShows the current version of each and how many sandboxes use it.",
+          "long_about": "List environments\n\nShows each one's current version and how many sandboxes were created in it.",
           "name": "ls",
           "path": "isles environment ls",
           "subcommand_required": false,
@@ -2593,7 +2593,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "What it is for",
+              "help": "A description of the environment, up to 200 characters",
               "id": "description",
               "last": false,
               "long": "description",
@@ -2611,7 +2611,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Start with this environment's variables, secrets, connections, agents and GitHub repositories. Later changes to either stay separate",
+              "help": "Start with this environment's variables, secrets, connections, agents and GitHub repositories. Later changes to one do not affect the other",
               "id": "copy_from",
               "last": false,
               "long": "copy-from",
@@ -2627,7 +2627,7 @@
               ]
             }
           ],
-          "long_about": "Create an environment, empty or as a copy of another\n\nFill it with `isles env set --environment NAME ...`. An existing environment stays unchanged, and copying to one fails.",
+          "long_about": "Create an environment, empty or as a copy of another\n\nThen set variables with `isles env set --environment NAME KEY=VALUE`. If the environment exists, only its description changes, and --copy-from fails.",
           "name": "new",
           "path": "isles environment new",
           "subcommand_required": false,
@@ -2676,7 +2676,7 @@
               ]
             }
           ],
-          "long_about": "Rename an environment\n\nIts sandboxes, snapshots and API keys follow. Code that uses the old name has to change.",
+          "long_about": "Rename an environment\n\nIts sandboxes and snapshots stay with it, and API keys limited to it keep working. Update any code that uses the old name.",
           "name": "rename",
           "path": "isles environment rename",
           "subcommand_required": false,
@@ -2684,7 +2684,7 @@
           "usage": "isles environment rename <NAME> <NEW_NAME>"
         },
         {
-          "about": "Remove environments and their contents",
+          "about": "Remove environments with their variables and secrets",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -2707,7 +2707,7 @@
               ]
             }
           ],
-          "long_about": "Remove environments and their contents\n\nFails while sandboxes created in one of them exist.",
+          "long_about": "Remove environments with their variables and secrets\n\nFails if a sandbox created in the environment still exists.",
           "name": "rm",
           "path": "isles environment rm",
           "subcommand_required": false,
@@ -2740,7 +2740,7 @@
               ]
             }
           ],
-          "long_about": "List an environment's versions\n\nNewest first, with the changes in each.",
+          "long_about": "List an environment's versions\n\nShows the newest 50, with the names changed in each: `+` for added, `~` for changed and `-` for removed.",
           "name": "versions",
           "path": "isles environment versions",
           "subcommand_required": false,
@@ -2807,7 +2807,7 @@
               ]
             }
           ],
-          "long_about": "Show what changed between two versions of an environment\n\nWithout TO, compares with the newest version.",
+          "long_about": "Show what changed between two versions of an environment\n\nWithout TO, compares with the newest version. Never shows values.",
           "name": "diff",
           "path": "isles environment diff",
           "subcommand_required": false,
@@ -2818,11 +2818,11 @@
       "usage": "isles environment <COMMAND>"
     },
     {
-      "about": "Manage provider connections",
+      "about": "Manage connections to other services",
       "after_long_help": null,
       "aliases": [],
       "args": [],
-      "long_about": "Manage provider connections\n\nIsles stores the provider's key. A sandbox gets a token that only works from inside that sandbox, never the key.",
+      "long_about": "Manage connections to other services\n\nA connection lets sandboxes use an API without having its key. Isles keeps the key, and each sandbox gets a token that works only inside it.",
       "name": "connection",
       "path": "isles connection",
       "subcommand_required": true,
@@ -2832,7 +2832,7 @@
           "after_long_help": null,
           "aliases": [],
           "args": [],
-          "long_about": "List connections\n\nShows the environments that include each connection and the address sandboxes reach it at.",
+          "long_about": "List connections\n\nShows the environments each connection is attached to, and the address that sandboxes send requests to.",
           "name": "ls",
           "path": "isles connection ls",
           "subcommand_required": false,
@@ -2844,7 +2844,7 @@
           "after_long_help": null,
           "aliases": [],
           "args": [],
-          "long_about": "List connection presets\n\nA preset is a provider that needs only a key to create a connection.",
+          "long_about": "List connection presets\n\nA preset has a provider's settings, so you only need a key to connect it.",
           "name": "presets",
           "path": "isles connection presets",
           "subcommand_required": false,
@@ -2879,7 +2879,7 @@
                 "custom"
               ],
               "env": null,
-              "help": "One of `isles connection presets`, or `custom` with --host, --header and --var",
+              "help": "A name from `isles connection presets`, or `custom` to set --host, --header, --format and --var yourself",
               "id": "preset",
               "last": false,
               "long": "preset",
@@ -2897,7 +2897,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "A host to send the key to, instead of the preset's. Repeatable",
+              "help": "A host that Isles may send the key to, such as `api.example.com`. Replaces the preset's hosts. Repeatable",
               "id": "hosts",
               "last": false,
               "long": "host",
@@ -2933,7 +2933,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The header's value, with `{secret}` where the key goes: `Bearer {secret}`",
+              "help": "The header's value, with `{secret}` for the key, such as `Bearer {secret}`",
               "id": "format",
               "last": false,
               "long": "format",
@@ -2951,7 +2951,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "A variable to set in the sandbox, with `{url}` for the connection's address and `{token}` for the sandbox's token. Repeatable",
+              "help": "An environment variable that sandboxes get. `{url}` stands for the connection's address and `{token}` for the sandbox's token. Repeatable",
               "id": "variables",
               "last": false,
               "long": "var",
@@ -2969,7 +2969,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The connection is an MCP server at this path on the first host: `--mcp /mcp`. Every agent that runs on a connection gets it",
+              "help": "The path of an MCP server on the first host, such as `/mcp`. Agents get the server in every environment this connection is attached to",
               "id": "mcp",
               "last": false,
               "long": "mcp",
@@ -2987,7 +2987,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Do not add it to the default environment: no sandbox can use it until an environment includes it",
+              "help": "Do not attach it to the default environment. No sandbox can use it until you attach it to one",
               "id": "detached",
               "last": false,
               "long": "detached",
@@ -3001,7 +3001,7 @@
               "value_names": []
             }
           ],
-          "long_about": "Create a connection\n\n`isles connection add claude --preset anthropic <key`. Reads the key from stdin. Isles never shows it again.",
+          "long_about": "Create a connection\n\nReads the key from stdin: `isles connection add claude --preset anthropic < key.txt`. Isles never shows the key again. Also attaches the connection to the default environment.",
           "name": "add",
           "path": "isles connection add",
           "subcommand_required": false,
@@ -3034,7 +3034,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "Name for the connection. Defaults to the provider. Signing in again under an existing name renews its tokens",
+              "help": "Name for the connection. Defaults to the provider. To renew a sign-in, use the name of its connection",
               "id": "name",
               "last": false,
               "long": "name",
@@ -3050,7 +3050,7 @@
               ]
             }
           ],
-          "long_about": "Create a connection by signing in to a subscription\n\n`chatgpt` prints a page to open and a code to enter there. `claude` reads the token from `claude setup-token` on stdin.",
+          "long_about": "Create a connection by signing in to a subscription\n\nFor `chatgpt`, open the page it prints and enter the code. For `claude`, run `claude setup-token` and pass the token it prints on stdin. To use the connection, turn on an agent with `isles agent use`.",
           "name": "sign-in",
           "path": "isles connection sign-in",
           "subcommand_required": false,
@@ -3062,13 +3062,13 @@
           "after_long_help": null,
           "aliases": [],
           "args": [],
-          "long_about": "Connect GitHub repositories\n\nUses an installation of the Isles GitHub App. Sandboxes can clone and push to the repositories the connection covers.",
+          "long_about": "Connect GitHub repositories\n\nInstall the Isles GitHub App, then choose which repositories sandboxes can use. Attach the connection to an environment to give its sandboxes access.",
           "name": "github",
           "path": "isles connection github",
           "subcommand_required": true,
           "subcommands": [
             {
-              "about": "Print the link to install the App",
+              "about": "Print the link to install the GitHub App",
               "after_long_help": null,
               "aliases": [],
               "args": [
@@ -3093,7 +3093,7 @@
                   ]
                 }
               ],
-              "long_about": "Print the link to install the App\n\nAlso prints the state to pass to `finish`.",
+              "long_about": "Print the link to install the GitHub App\n\nAlso prints the command to run next, with a state that works for an hour.",
               "name": "install",
               "path": "isles connection github install",
               "subcommand_required": false,
@@ -3101,7 +3101,7 @@
               "usage": "isles connection github install [OPTIONS]"
             },
             {
-              "about": "Create the connection from an installation",
+              "about": "Create the connection after you install the GitHub App",
               "after_long_help": null,
               "aliases": [],
               "args": [
@@ -3160,7 +3160,7 @@
                   ]
                 }
               ],
-              "long_about": "Create the connection from an installation\n\nTakes the installation ID and code from GitHub, and the state from `install`.",
+              "long_about": "Create the connection after you install the GitHub App\n\nGitHub gives you the installation ID and the code. The state is from `isles connection github install`.",
               "name": "finish",
               "path": "isles connection github finish",
               "subcommand_required": false,
@@ -3168,7 +3168,7 @@
               "usage": "isles connection github finish <INSTALLATION_ID> <CODE> <STATE>"
             },
             {
-              "about": "List the repositories the installation can reach",
+              "about": "List the repositories you can choose from",
               "after_long_help": null,
               "aliases": [],
               "args": [
@@ -3199,7 +3199,7 @@
               "usage": "isles connection github repos <NAME>"
             },
             {
-              "about": "Set the repositories the connection covers",
+              "about": "Choose the repositories sandboxes can use",
               "after_long_help": null,
               "aliases": [],
               "args": [
@@ -3242,7 +3242,7 @@
                 {
                   "defaults": [],
                   "env": null,
-                  "help": "Narrow what its token may do: `--permission contents=read`. Repeatable",
+                  "help": "A GitHub permission to give, such as `contents=read` or `pull_requests=write`. Replaces the ones before. If you never set any, the token gets all of the App's permissions. Repeatable",
                   "id": "permissions",
                   "last": false,
                   "long": "permission",
@@ -3258,7 +3258,7 @@
                   ]
                 }
               ],
-              "long_about": "Set the repositories the connection covers\n\nEach as owner/name. With none, no sandbox gets the connection.",
+              "long_about": "Choose the repositories sandboxes can use\n\nWrite each as owner/name. The list replaces the one before. Without any, no sandbox can use the connection.",
               "name": "cover",
               "path": "isles connection github cover",
               "subcommand_required": false,
@@ -3323,7 +3323,7 @@
               ]
             }
           ],
-          "long_about": "Block every request through a connection\n\nKeeps the connection. `unblock` lets requests through again.",
+          "long_about": "Block every request through a connection\n\nThe connection stays attached. To allow requests again, use `isles connection unblock`.",
           "name": "block",
           "path": "isles connection block",
           "subcommand_required": false,
@@ -3331,7 +3331,7 @@
           "usage": "isles connection block <NAME>"
         },
         {
-          "about": "Let requests through a blocked connection again",
+          "about": "Allow requests through a blocked connection again",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -3362,7 +3362,7 @@
           "usage": "isles connection unblock <NAME>"
         },
         {
-          "about": "Add a connection to an environment",
+          "about": "Attach a connection to an environment",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -3387,7 +3387,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The environment, instead of the default one",
+              "help": "Use this environment instead of the default one",
               "id": "environment",
               "last": false,
               "long": "environment",
@@ -3403,7 +3403,7 @@
               ]
             }
           ],
-          "long_about": "Add a connection to an environment\n\nUses the default environment unless --environment is set. Its sandboxes can use the connection from their next start.",
+          "long_about": "Attach a connection to an environment\n\nIts sandboxes can use the connection from their next start.",
           "name": "attach",
           "path": "isles connection attach",
           "subcommand_required": false,
@@ -3411,7 +3411,7 @@
           "usage": "isles connection attach [OPTIONS] <NAME>"
         },
         {
-          "about": "Remove a connection from an environment",
+          "about": "Detach a connection from an environment",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -3436,7 +3436,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The environment, instead of the default one",
+              "help": "Use this environment instead of the default one",
               "id": "environment",
               "last": false,
               "long": "environment",
@@ -3452,7 +3452,7 @@
               ]
             }
           ],
-          "long_about": "Remove a connection from an environment\n\nUses the default environment unless --environment is set. Sandboxes lose the connection at once.",
+          "long_about": "Detach a connection from an environment\n\nIts sandboxes lose access immediately. Agents that use the connection there are turned off.",
           "name": "detach",
           "path": "isles connection detach",
           "subcommand_required": false,
@@ -3483,7 +3483,7 @@
               ]
             }
           ],
-          "long_about": null,
+          "long_about": "Remove connections and their keys\n\nSandboxes lose access immediately.",
           "name": "rm",
           "path": "isles connection rm",
           "subcommand_required": false,
@@ -3494,11 +3494,11 @@
       "usage": "isles connection <COMMAND>"
     },
     {
-      "about": "Choose each coding agent's connection",
+      "about": "Choose the login of each coding agent",
       "after_long_help": null,
       "aliases": [],
       "args": [],
-      "long_about": "Choose each coding agent's connection\n\nEach agent then works in every sandbox without setup.",
+      "long_about": "Choose the login of each coding agent\n\nAn agent that uses a connection as its login starts signed in, in every sandbox of that environment.",
       "name": "agent",
       "path": "isles agent",
       "subcommand_required": true,
@@ -3511,7 +3511,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The environment, instead of the default one",
+              "help": "Use this environment instead of the default one",
               "id": "environment",
               "last": false,
               "long": "environment",
@@ -3527,7 +3527,7 @@
               ]
             }
           ],
-          "long_about": "List agents\n\nShows each agent's connection and the connection kinds it supports.",
+          "long_about": "List agents\n\nShows each agent's connection and model, and the presets it can use.",
           "name": "ls",
           "path": "isles agent ls",
           "subcommand_required": false,
@@ -3535,7 +3535,7 @@
           "usage": "isles agent ls [OPTIONS]"
         },
         {
-          "about": "Run an agent on a connection",
+          "about": "Turn on an agent with a connection as its login",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -3578,7 +3578,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The model it starts with, instead of the connection's default",
+              "help": "The model to use. Without it, the model stays the same, unless the new connection has another preset",
               "id": "model",
               "last": false,
               "long": "model",
@@ -3596,7 +3596,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The environment, instead of the default one",
+              "help": "Use this environment instead of the default one",
               "id": "environment",
               "last": false,
               "long": "environment",
@@ -3612,7 +3612,7 @@
               ]
             }
           ],
-          "long_about": "Run an agent on a connection\n\n`isles agent use codex chatgpt`. Without --environment, also adds the connection to the default environment when it is missing there.",
+          "long_about": "Turn on an agent with a connection as its login\n\nSuch as `isles agent use codex chatgpt`. Without --environment, this also attaches the connection to the default environment. Sandboxes get the change at their next start.",
           "name": "use",
           "path": "isles agent use",
           "subcommand_required": false,
@@ -3620,7 +3620,7 @@
           "usage": "isles agent use [OPTIONS] <AGENT> <CONNECTION>"
         },
         {
-          "about": "Change the model an agent starts with",
+          "about": "Change the model an agent uses",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -3663,7 +3663,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The environment, instead of the default one",
+              "help": "Use this environment instead of the default one",
               "id": "environment",
               "last": false,
               "long": "environment",
@@ -3679,7 +3679,7 @@
               ]
             }
           ],
-          "long_about": "Change the model an agent starts with\n\n`-` restores the default.",
+          "long_about": "Change the model an agent uses\n\nUse `-` for the default model. Sandboxes get the change at their next start.",
           "name": "model",
           "path": "isles agent model",
           "subcommand_required": false,
@@ -3687,7 +3687,7 @@
           "usage": "isles agent model [OPTIONS] <AGENT> <MODEL>"
         },
         {
-          "about": "Take an agent off its connection",
+          "about": "Turn off an agent",
           "after_long_help": null,
           "aliases": [],
           "args": [
@@ -3712,7 +3712,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The environment, instead of the default one",
+              "help": "Use this environment instead of the default one",
               "id": "environment",
               "last": false,
               "long": "environment",
@@ -3728,7 +3728,7 @@
               ]
             }
           ],
-          "long_about": "Take an agent off its connection\n\nThe connection stays in the environments that list it.",
+          "long_about": "Turn off an agent\n\nThe connection it used stays attached to its environments.",
           "name": "clear",
           "path": "isles agent clear",
           "subcommand_required": false,

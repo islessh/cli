@@ -32,7 +32,7 @@ enum Command {
     ///
     /// Opens the browser. Without a terminal, reads an API key from stdin.
     Login {
-        /// Read an API key from stdin.
+        /// Read an API key from stdin instead of opening the browser.
         #[arg(long)]
         key: bool,
     },
@@ -40,151 +40,167 @@ enum Command {
     Logout,
     /// Create a sandbox
     ///
-    /// A name must be available unless --ensure is given.
+    /// Prints the name. Fails if the name is in use, unless you pass --ensure.
+    /// Without NAME, Isles picks one.
     New {
         name: Option<String>,
-        /// Return the existing sandbox if it already exists.
+        /// If you already have this sandbox, use it as it is. Starts it if it is stopped.
         #[arg(long, requires = "name")]
         ensure: bool,
         /// Start from a snapshot instead of the base image.
         #[arg(long, value_name = "SNAPSHOT")]
         from: Option<String>,
-        /// Put it to sleep after this many idle seconds. It wakes on next use.
+        /// Go to sleep after this many seconds without use. 0 means never. The
+        /// default is 1800.
         #[arg(long, value_name = "SECONDS")]
         idle: Option<u32>,
-        /// Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8. The default
-        /// is 1, and 2 is recommended for coding agents.
+        /// Size in units: 1, 2, 4 or 8. 1 unit is 2 vCPUs and 4 GiB of memory.
+        /// The default is 1. Use 2 for coding agents.
         #[arg(long, value_name = "UNITS", value_parser = sandbox_size)]
         size: Option<u32>,
         /// Create the sandbox in this environment instead of the default one.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
     },
-    /// Set the idle time before sleep
+    /// Set how long a sandbox stays running without use
     ///
-    /// Idle seconds before the sandbox sleeps. 0 means never.
+    /// After SECONDS without use, it goes to sleep. 0 means never. The most is
+    /// 604800, which is 7 days.
     Idle { name: String, seconds: u32 },
     /// Change a sandbox's CPU and memory
     ///
-    /// A stopped sandbox stays stopped. To resize a running or sleeping sandbox,
-    /// save your work first and pass --restart. Files on disk are preserved.
+    /// A stopped sandbox stays stopped. To resize a running or sleeping one, save
+    /// your work and pass --restart. Files on disk are kept.
     Resize {
         name: String,
-        /// Size in units of 2 vCPUs and 4 GiB. Choose 1, 2, 4 or 8.
+        /// Size in units: 1, 2, 4 or 8. 1 unit is 2 vCPUs and 4 GiB of memory.
         #[arg(value_parser = sandbox_size)]
         size: u32,
-        /// Allow Isles to stop, resize and restart the sandbox. Ends running processes.
+        /// Stop, resize and start the sandbox. This ends its processes.
         #[arg(long)]
         restart: bool,
     },
     /// List sandboxes
     Ls,
-    /// Remove sandboxes
+    /// Remove sandboxes and their files
+    ///
+    /// Snapshots of them are kept.
     Rm {
         #[arg(required = true)]
         names: Vec<String>,
     },
     /// Stop a sandbox
     ///
-    /// Ends running processes and keeps files. Omit the name inside the sandbox.
+    /// Ends its processes and keeps its files. It stays off until you start it.
+    /// Inside a sandbox, NAME is optional.
     Stop { name: Option<String> },
     /// Put a sandbox to sleep
     ///
-    /// It wakes on next use. Inside a sandbox, NAME is optional.
+    /// It wakes the next time you use it. Inside a sandbox, NAME is optional.
     Sleep { name: Option<String> },
     /// Show the organization and API key in use
     ///
-    /// Inside a sandbox, shows the sandbox instead.
+    /// Inside a sandbox, shows that sandbox's details instead.
     Whoami,
-    /// Boot a stopped sandbox or wake a sleeping one
+    /// Start a stopped sandbox or wake a sleeping one
     Start { name: String },
     /// Copy a running or sleeping sandbox
     ///
-    /// Copies its memory too. The original keeps running.
+    /// The copies have the same files, memory and processes. The original keeps
+    /// running. Prints the names of the copies.
     Fork {
         name: String,
-        /// Names for the copies. Without names, Isles generates them.
+        /// Names for the copies. Without any, Isles picks them.
         names: Vec<String>,
-        /// How many copies to make when no names are given.
+        /// How many copies to make if you pass no names, up to 64.
         #[arg(short = 'n', long, default_value_t = 1, conflicts_with = "names")]
         count: usize,
     },
-    /// Drive a sandbox's desktop
+    /// Control a sandbox's desktop
     Desktop {
         #[command(subcommand)]
         command: desktop::Command,
     },
     /// Manage snapshots
     ///
-    /// Inside a sandbox, `isles snapshot` with no subcommand saves that sandbox.
+    /// Inside a sandbox, `isles snapshot` without a subcommand saves that sandbox.
     Snapshot {
         #[command(subcommand)]
         command: Option<snapshot::Command>,
     },
-    /// Show usage against limits
+    /// Show usage and limits
     Usage {
-        /// Show running time by day and by sandbox for the last N days, up
-        /// to today (UTC). N defaults to 30.
+        /// Show running time, snapshot storage and estimated cost for each of
+        /// the last N days (UTC), and running time by sandbox. N defaults to 30.
         #[arg(long, value_name = "N", num_args = 0..=1, default_missing_value = "30")]
         days: Option<u32>,
     },
     /// Show balance, spend and prices
     Billing {
-        /// Show the newest N ledger entries. N defaults to 20.
+        /// Show the newest N payments and charges. N defaults to 20.
         #[arg(long, value_name = "N", num_args = 0..=1, default_missing_value = "20")]
         ledger: Option<u32>,
-        /// Cap spend per calendar month (UTC), in dollars, or `off`.
+        /// Set the most to spend in a calendar month (UTC), in dollars, or `off`.
         #[arg(long, value_name = "DOLLARS", conflicts_with = "ledger")]
         cap: Option<String>,
-        /// With --cap: cap this sandbox's running cost instead of the organization's spend.
+        /// With --cap: cap what this sandbox costs to run, not the organization's spend.
         #[arg(long, value_name = "NAME", requires = "cap")]
         sandbox: Option<String>,
-        /// Charge the card on file ADD dollars when the balance falls below
-        /// BELOW, or `off`.
+        /// Charge the saved card ADD dollars when the balance falls below BELOW
+        /// dollars, such as `5:20`, or `off`.
         #[arg(long, value_name = "BELOW:ADD", conflicts_with_all = ["ledger", "cap"])]
         auto_top_up: Option<String>,
     },
     /// Set outbound network access
+    ///
+    /// The change applies immediately. Connections made with `isles connection`
+    /// work in every mode.
     Egress {
         name: String,
-        /// `open`, `deny` or `allow`.
+        /// `open` allows everything, `deny` blocks everything, and `allow` allows
+        /// only what you list with --domain and --cidr.
         mode: String,
-        /// With allow: an address range that stays reachable. Repeatable.
+        /// With allow: an IPv4 address or range to allow, such as
+        /// `203.0.113.0/24`. Repeatable.
         #[arg(long = "cidr")]
         cidrs: Vec<String>,
-        /// With allow: a domain that stays reachable, with its subdomains. Repeatable.
+        /// With allow: a domain to allow. `example.com` does not include its
+        /// subdomains. `*.example.com` allows only those. Repeatable.
         #[arg(long = "domain")]
         domains: Vec<String>,
     },
     /// Print a port's HTTPS address
     ///
-    /// Until `isles expose` opens the port, the address carries the sandbox's
-    /// token. Inside a sandbox, NAME and PORT are optional.
+    /// If the port is private, the address includes a token, so keep it secret.
+    /// Inside a sandbox, NAME is optional, and without PORT this prints the
+    /// sandbox's hostname.
     Url {
         #[arg(value_name = "[NAME] PORT", num_args = 0..=2)]
         target: Vec<String>,
     },
-    /// Open a port to the public
+    /// Make a port public
     ///
-    /// HTTPS by default, raw TCP and UDP with --raw. Inside a sandbox, NAME is
-    /// optional.
+    /// Prints the address. Anyone who has it can then open the port without a
+    /// token. Inside a sandbox, NAME is optional.
     Expose {
         #[arg(value_name = "[NAME] PORT", num_args = 1..=2, required = true)]
         target: Vec<String>,
-        /// For services that are not HTTP: a database, a game server, a VPN.
+        /// Accept TCP and UDP instead of HTTPS, such as for a database, a game
+        /// server or a VPN.
         #[arg(long, conflicts_with = "close")]
         raw: bool,
-        /// Close the port.
+        /// Make the port private again.
         #[arg(long)]
         close: bool,
     },
-    /// List open ports
+    /// List public ports and their addresses
     ///
     /// Inside a sandbox, NAME is optional.
     Ports { name: Option<String> },
     /// Run a command
     ///
-    /// Wakes the sandbox if it is sleeping.
+    /// Runs one program without a shell, and exits with its exit code. For pipes
+    /// or `&&`, run `sh -c '...'`. Wakes the sandbox if it is sleeping.
     Exec {
         name: String,
         /// Set an environment variable. Repeatable.
@@ -196,13 +212,13 @@ enum Command {
         /// Run as this user, such as `root`, instead of the sandbox's default user.
         #[arg(short = 'u', long)]
         user: Option<String>,
-        /// Pass this terminal's stdin to the command. With -d, keep stdin open for `isles send`.
+        /// Pass stdin to the command. With -d, keep its stdin open for `isles send`.
         #[arg(short = 'i', long)]
         stdin: bool,
         /// Run in the background and print the process ID.
         #[arg(short = 'd', long)]
         detach: bool,
-        /// Fail if the sandbox is sleeping.
+        /// Fail if the sandbox is sleeping, instead of waking it.
         #[arg(long)]
         no_wake: bool,
         #[arg(
@@ -213,42 +229,43 @@ enum Command {
         )]
         argv: Vec<String>,
     },
-    /// Follow a background process
+    /// Follow the output of a background process
     ///
-    /// Ctrl+C detaches, and the process keeps running. Wakes the sandbox if it
-    /// is sleeping.
+    /// PROCESS is the process ID from `isles ps`. Ctrl+C stops following, and the
+    /// process keeps running. Wakes the sandbox if it is sleeping.
     Attach {
         name: String,
         process: u64,
-        /// Send this terminal's input. End of input detaches and leaves stdin open.
+        /// Send your input to the process. When the input ends, stop following
+        /// and leave the process's stdin open.
         #[arg(short = 'i', long)]
         stdin: bool,
         /// Start at the last N lines.
         #[arg(long, value_name = "N")]
         tail: Option<u32>,
-        /// Print the buffered output and exit.
+        /// Print the output kept so far and exit.
         #[arg(long)]
         no_follow: bool,
-        /// Send Ctrl+C to the process.
+        /// Make Ctrl+C interrupt the process, instead of leaving it running.
         #[arg(long)]
         forward_signals: bool,
-        /// Fail if the sandbox is sleeping.
+        /// Fail if the sandbox is sleeping, instead of waking it.
         #[arg(long)]
         no_wake: bool,
     },
-    /// List processes started with exec
+    /// List processes started with `isles exec` or the SDK
     ///
-    /// ID is the isles process ID that attach, send and kill take. PID is the
-    /// Linux PID.
+    /// Use the ID column with `isles attach`, `send` and `kill`. PID is the
+    /// process's Linux PID.
     Ps {
         name: String,
         /// Include exited processes.
         #[arg(short = 'a', long)]
         all: bool,
     },
-    /// Signal a process started with exec
+    /// Stop a process or send it another signal
     ///
-    /// PROCESS is the isles process ID from `ps`, not the Linux PID.
+    /// PROCESS is the process ID from `isles ps`, not the Linux PID.
     Kill {
         name: String,
         process: u64,
@@ -256,7 +273,9 @@ enum Command {
         #[arg(short = 's', long, default_value = "TERM")]
         signal: String,
     },
-    /// Send a line to a process's stdin
+    /// Send a line to a background process
+    ///
+    /// Start the process with `isles exec -d -i`, which keeps its stdin open.
     Send {
         name: String,
         process: u64,
@@ -269,23 +288,23 @@ enum Command {
         #[arg(long)]
         eof: bool,
     },
-    /// Write a file
+    /// Write a file to a sandbox
     ///
-    /// From a local file or stdin.
+    /// Copies the local FILE to PATH in the sandbox. Without FILE, reads stdin.
     Write {
         name: String,
         path: String,
         file: Option<PathBuf>,
-        /// Permission bits, like 644.
+        /// The file's permissions in octal, such as 644.
         #[arg(long)]
         mode: Option<String>,
     },
-    /// Print a file
+    /// Print a file from a sandbox
     Read { name: String, path: String },
     /// Open a shell over SSH
     ///
-    /// Passes everything after the name to ssh unchanged. Adds your SSH key to
-    /// the organization when it has none of yours.
+    /// Passes everything after the name to `ssh`. If the organization has none of
+    /// your SSH keys, adds one first, and creates one if you have none.
     Ssh {
         name: String,
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
@@ -303,7 +322,7 @@ enum Command {
     },
     /// Manage variables and secrets
     ///
-    /// Sandboxes get them as environment variables at their next start.
+    /// Sandboxes get both as environment variables at their next start.
     Env {
         #[command(subcommand)]
         command: env::Command,
@@ -316,17 +335,18 @@ enum Command {
         #[command(subcommand)]
         command: env::EnvironmentCommand,
     },
-    /// Manage provider connections
+    /// Manage connections to other services
     ///
-    /// Isles stores the provider's key. A sandbox gets a token that only works
-    /// from inside that sandbox, never the key.
+    /// A connection lets sandboxes use an API without having its key. Isles keeps
+    /// the key, and each sandbox gets a token that works only inside it.
     Connection {
         #[command(subcommand)]
         command: connection::Command,
     },
-    /// Choose each coding agent's connection
+    /// Choose the login of each coding agent
     ///
-    /// Each agent then works in every sandbox without setup.
+    /// An agent that uses a connection as its login starts signed in, in every
+    /// sandbox of that environment.
     Agent {
         #[command(subcommand)]
         command: agent::Command,

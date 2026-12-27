@@ -19,19 +19,19 @@ pub enum Command {
         /// Where to write it, or `-` for stdout. Defaults to `<name>.png`.
         file: Option<PathBuf>,
     },
-    /// Print a link that shows the desktop in a browser
+    /// Print a link to use the desktop in a browser
     ///
-    /// The page takes pointer, keyboard and clipboard input. Anyone with the
-    /// link controls the sandbox until the link expires, in an hour.
+    /// Your mouse, keyboard and clipboard work on the page. The link expires after
+    /// an hour. Until then, anyone who has it can control the sandbox.
     Open {
         name: String,
-        /// Start with the statistics overlay showing.
+        /// Show streaming statistics on the page.
         #[arg(long)]
         debug: bool,
     },
     /// Click at a position
     ///
-    /// X and Y are desktop pixels from the top left.
+    /// X and Y are in pixels from the top left corner of the desktop.
     Click {
         name: String,
         x: u16,
@@ -47,23 +47,23 @@ pub enum Command {
     Type { name: String, text: String },
     /// Press a key or a combination
     ///
-    /// `enter` or `ctrl+shift+t`.
+    /// Such as `enter` or `ctrl+shift+t`.
     Key { name: String, keys: String },
     /// Print the text on the sandbox's clipboard
     ///
-    /// With TEXT, replace it instead.
+    /// With TEXT, puts that on the clipboard instead.
     Clipboard { name: String, text: Option<String> },
-    /// Scroll the wheel by notches
+    /// Scroll the mouse wheel
     ///
-    /// Negative numbers scroll up.
+    /// NOTCHES is how far to scroll down. Negative numbers scroll up.
     Scroll { name: String, notches: i16 },
-    /// Record the desktop stream to an IVF file
+    /// Record a video of the desktop
     ///
-    /// The stream is AV1, as a viewer receives it.
+    /// Saves AV1 video to FILE in the IVF format.
     Record {
         name: String,
         file: PathBuf,
-        /// How long to record.
+        /// How many seconds to record.
         #[arg(long, default_value_t = 5)]
         seconds: u64,
     },
