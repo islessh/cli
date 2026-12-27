@@ -43,9 +43,8 @@ pub enum Command {
         /// connection's address and `{token}` for the sandbox's token. Repeatable.
         #[arg(long = "var", value_name = "NAME=VALUE")]
         variables: Vec<String>,
-        /// The path of an MCP server on the first host, such as `/mcp`. Agents get
-        /// the server in every environment this connection is attached to.
-        #[arg(long, value_name = "PATH")]
+        /// HTTPS URL of an MCP server. Choose agents with `connection attach --agent`.
+        #[arg(long, value_name = "URL")]
         mcp: Option<String>,
         /// Do not attach it to the default environment. No sandbox can use it
         /// until you attach it to one.
@@ -87,6 +86,12 @@ pub enum Command {
     /// Its sandboxes can use the connection from their next start.
     Attach {
         name: String,
+        /// Replace the agents configured for this MCP server here. Repeat for each agent.
+        #[arg(long = "agent", value_name = "AGENT", value_parser = ["claude-code", "codex", "opencode"])]
+        agents: Vec<String>,
+        /// Clear the MCP server's agent selection without detaching it.
+        #[arg(long, conflicts_with = "agents")]
+        clear_agents: bool,
         /// Use this environment instead of the default one.
         #[arg(long, value_name = "NAME")]
         environment: Option<String>,
@@ -350,9 +355,15 @@ pub async fn run(api: &Api, command: Command) -> anyhow::Result<()> {
             )
             .await?;
         }
-        Command::Attach { name, environment } => {
+        Command::Attach {
+            name,
+            environment,
+            agents,
+            clear_agents,
+        } => {
             let path = environment_path(&name, environment.as_deref());
-            api.call(Method::PUT, &path, None).await?;
+            let body = (clear_agents || !agents.is_empty()).then(|| json!({"mcp_agents":agents}));
+            api.call(Method::PUT, &path, body).await?;
         }
         Command::Detach { name, environment } => {
             let path = environment_path(&name, environment.as_deref());

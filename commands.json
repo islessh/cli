@@ -2969,7 +2969,7 @@
             {
               "defaults": [],
               "env": null,
-              "help": "The path of an MCP server on the first host, such as `/mcp`. Agents get the server in every environment this connection is attached to",
+              "help": "HTTPS URL of an MCP server. Choose agents with `connection attach --agent`",
               "id": "mcp",
               "last": false,
               "long": "mcp",
@@ -2981,7 +2981,7 @@
               "short": null,
               "takes_value": true,
               "value_names": [
-                "PATH"
+                "URL"
               ]
             },
             {
@@ -3383,6 +3383,53 @@
               "value_names": [
                 "NAME"
               ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Replace the agents configured for this MCP server here. Repeat for each agent",
+              "id": "agents",
+              "last": false,
+              "long": "agent",
+              "long_help": null,
+              "multiple": true,
+              "positional": false,
+              "possible_values": [
+                {
+                  "help": null,
+                  "name": "claude-code"
+                },
+                {
+                  "help": null,
+                  "name": "codex"
+                },
+                {
+                  "help": null,
+                  "name": "opencode"
+                }
+              ],
+              "required": false,
+              "short": null,
+              "takes_value": true,
+              "value_names": [
+                "AGENT"
+              ]
+            },
+            {
+              "defaults": [],
+              "env": null,
+              "help": "Clear the MCP server's agent selection without detaching it",
+              "id": "clear_agents",
+              "last": false,
+              "long": "clear-agents",
+              "long_help": null,
+              "multiple": false,
+              "positional": false,
+              "possible_values": [],
+              "required": false,
+              "short": null,
+              "takes_value": false,
+              "value_names": []
             },
             {
               "defaults": [],
