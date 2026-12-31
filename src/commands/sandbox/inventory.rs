@@ -100,9 +100,10 @@ pub async fn whoami(api: &Api) -> Result<()> {
         vm.name, vm.org, vm.endpoints.host, vm.state
     );
     println!(
-        "size          {} ({} vCPUs, {} GiB)",
+        "size          {} ({} vCPU{}, {} GiB)",
         vm.size,
         vm.vcpus,
+        if vm.vcpus == 1 { "" } else { "s" },
         vm.memory_mib / 1024
     );
     let idle = match vm.idle_timeout {

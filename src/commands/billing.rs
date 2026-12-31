@@ -145,7 +145,7 @@ pub async fn show(api: &Api) -> anyhow::Result<()> {
     row(
         "unit-hour",
         format!(
-            "${}  (a unit is 2 vCPUs and 4 GiB)",
+            "${}  (a unit is 1 vCPU and 2 GiB)",
             text(&prices["unit_hour"])
         ),
     );

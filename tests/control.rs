@@ -74,9 +74,9 @@ fn run(args: &[&str], calls: Vec<(&'static str, Option<Value>, Value)>) -> Strin
 #[test]
 fn resize_only_restarts_when_requested() {
     for restart in [false, true] {
-        let mut args = vec!["resize", "web", "4"];
+        let mut args = vec!["resize", "web", "8"];
         let mut updated = vm("web");
-        updated["size"] = json!(4);
+        updated["size"] = json!(8);
         if restart {
             args.push("--restart");
         } else {
@@ -86,7 +86,7 @@ fn resize_only_restarts_when_requested() {
             &args,
             vec![(
                 "PATCH /v1/sandboxes/web",
-                Some(json!({"size":4,"restart":restart})),
+                Some(json!({"size":8,"restart":restart})),
                 updated,
             )],
         );
@@ -96,7 +96,7 @@ fn resize_only_restarts_when_requested() {
 #[test]
 fn resize_rejects_unknown_sizes_before_connecting() {
     let out = Command::new(env!("CARGO_BIN_EXE_isles"))
-        .args(["resize", "web", "3"])
+        .args(["resize", "web", "16"])
         .output()
         .unwrap();
     assert_eq!(out.status.code(), Some(2));

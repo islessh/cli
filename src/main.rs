@@ -54,8 +54,8 @@ enum Command {
         /// default is 1800.
         #[arg(long, value_name = "SECONDS")]
         idle: Option<u32>,
-        /// Size in units: 1, 2, 4 or 8. 1 unit is 2 vCPUs and 4 GiB of memory.
-        /// The default is 1. Use 2 for coding agents.
+        /// Size in units: 1, 2, 4 or 8. 1 unit is 1 vCPU and 2 GiB of memory.
+        /// The default is 2. Use 4 for coding agents.
         #[arg(long, value_name = "UNITS", value_parser = sandbox_size)]
         size: Option<u32>,
         /// Create the sandbox in this environment instead of the default one.
@@ -73,7 +73,7 @@ enum Command {
     /// your work and pass --restart. Files on disk are kept.
     Resize {
         name: String,
-        /// Size in units: 1, 2, 4 or 8. 1 unit is 2 vCPUs and 4 GiB of memory.
+        /// Size in units: 1, 2, 4 or 8. 1 unit is 1 vCPU and 2 GiB of memory.
         #[arg(value_parser = sandbox_size)]
         size: u32,
         /// Stop, resize and start the sandbox. This ends its processes.

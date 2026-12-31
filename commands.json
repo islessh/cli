@@ -127,7 +127,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Size in units: 1, 2, 4 or 8. 1 unit is 2 vCPUs and 4 GiB of memory. The default is 1. Use 2 for coding agents",
+          "help": "Size in units: 1, 2, 4 or 8. 1 unit is 1 vCPU and 2 GiB of memory. The default is 2. Use 4 for coding agents",
           "id": "size",
           "last": false,
           "long": "size",
@@ -243,7 +243,7 @@
         {
           "defaults": [],
           "env": null,
-          "help": "Size in units: 1, 2, 4 or 8. 1 unit is 2 vCPUs and 4 GiB of memory",
+          "help": "Size in units: 1, 2, 4 or 8. 1 unit is 1 vCPU and 2 GiB of memory",
           "id": "size",
           "last": false,
           "long": null,
