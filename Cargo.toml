@@ -26,7 +26,6 @@ tokio-tungstenite = { version = "0.28", default-features = false, features = ["c
 tokio-util = { version = "0.7", features = ["io"] }
 webbrowser = { version = "1.2.8", features = ["hardened"] }
 webpki-roots = "1"
-wtransport = { version = "0.7", default-features = false, features = ["aws-lc-rs"] }
 
 [profile.release]
 lto = "thin"

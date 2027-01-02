@@ -6,17 +6,15 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 
 use anyhow::{Context, anyhow, bail};
+use futures_util::SinkExt;
 use rustls::{ClientConfig, RootCertStore};
 use serde_json::Value;
 use tokio::net::TcpStream;
-use tokio_tungstenite::tungstenite::Error;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+use tokio_tungstenite::tungstenite::{Error, Message, http::Request, protocol::WebSocketConfig};
 use tokio_tungstenite::{Connector, MaybeTlsStream, WebSocketStream};
 
 pub type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
-
-// Message type on the desktop stream that carries the token.
-const AUTH: u8 = 48;
 
 pub struct Node {
     url: String,
@@ -59,16 +57,6 @@ fn tls_config() -> anyhow::Result<ClientConfig> {
         .with_no_client_auth())
 }
 
-#[derive(Debug)]
-struct FixedResolver(SocketAddr);
-
-impl wtransport::config::DnsResolver for FixedResolver {
-    fn resolve(&self, _host: &str) -> std::pin::Pin<Box<dyn wtransport::config::DnsLookupFuture>> {
-        let address = self.0;
-        Box::pin(async move { Ok(Some(address)) })
-    }
-}
-
 impl Node {
     pub fn from_sandbox(sandbox: &Value) -> anyhow::Result<Self> {
         // The API leaves `node` out for keys that can read sandboxes but not use them.
@@ -91,7 +79,9 @@ impl Node {
     }
 
     fn host(&self) -> &str {
-        self.url.trim_start_matches("https://")
+        self.url
+            .trim_start_matches("https://")
+            .trim_end_matches('/')
     }
 
     pub fn files_url(&self) -> String {
@@ -147,53 +137,46 @@ impl Node {
         format!("{}/v1/desktop/{endpoint}", self.url)
     }
 
-    /// Opens a WebTransport session and authenticates on its bidirectional stream.
-    pub async fn desktop_stream(
-        &self,
-    ) -> anyhow::Result<(
-        wtransport::Connection,
-        wtransport::SendStream,
-        wtransport::RecvStream,
-    )> {
-        let mut tls = tls_config()?;
-        tls.alpn_protocols = vec![b"h3".to_vec()];
-        let mut config = wtransport::ClientConfig::builder()
-            .with_bind_default()
-            .with_custom_tls(tls);
-        if let Some(ip) = address_override()? {
-            config = config.dns_resolver(FixedResolver(SocketAddr::new(ip, 443)));
-        }
-        let endpoint = wtransport::Endpoint::client(config.build())?;
-        let host = self.host();
-        let session = endpoint
-            .connect(format!("https://{host}/v1/desktop"))
-            .await
-            .with_context(|| format!("could not open a desktop stream to {host}"))?;
-        let (mut send, recv) = session.open_bi().await?.await?;
-        let mut hello = vec![AUTH];
-        hello.extend_from_slice(&(self.token.len() as u32).to_le_bytes());
-        hello.extend_from_slice(self.token.as_bytes());
-        send.write_all(&hello).await?;
-        Ok((session, send, recv))
+    pub async fn desktop_socket(&self) -> anyhow::Result<Socket> {
+        let request = format!("wss://{}/v1/desktop", self.host()).into_client_request()?;
+        let limit = (4 << 20) + 1;
+        let config = WebSocketConfig::default()
+            .max_frame_size(Some(limit))
+            .max_message_size(Some(limit));
+        let mut socket = Self::connect(request, Some(config)).await?;
+        socket.send(Message::text(self.token.clone())).await?;
+        Ok(socket)
     }
 
     pub async fn exec_socket(&self) -> anyhow::Result<Socket> {
+        let mut request = format!("wss://{}/v1/exec", self.host()).into_client_request()?;
+        request
+            .headers_mut()
+            .insert("authorization", format!("Bearer {}", self.token).parse()?);
+        Self::connect(request, None).await
+    }
+
+    async fn connect(
+        request: Request<()>,
+        config: Option<WebSocketConfig>,
+    ) -> anyhow::Result<Socket> {
         let tls = tls_config()?;
 
-        let host = self.host();
+        let host = request
+            .uri()
+            .host()
+            .context("missing node host")?
+            .to_owned();
+        let port = request.uri().port_u16().unwrap_or(443);
         let stream = match address_override()? {
-            Some(ip) => TcpStream::connect(SocketAddr::new(ip, 443)).await,
-            None => TcpStream::connect((host, 443)).await,
+            Some(ip) => TcpStream::connect(SocketAddr::new(ip, port)).await,
+            None => TcpStream::connect((host.as_str(), port)).await,
         }
         .with_context(|| format!("could not connect to {host}"))?;
         stream.set_nodelay(true)?;
 
-        let mut request = format!("wss://{host}/v1/exec").into_client_request()?;
-        request
-            .headers_mut()
-            .insert("authorization", format!("Bearer {}", self.token).parse()?);
         let connector = Some(Connector::Rustls(Arc::new(tls)));
-        match tokio_tungstenite::client_async_tls_with_config(request, stream, None, connector)
+        match tokio_tungstenite::client_async_tls_with_config(request, stream, config, connector)
             .await
         {
             Ok((socket, _)) => Ok(socket),
